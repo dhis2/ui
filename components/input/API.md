@@ -80,6 +80,7 @@ import { InputField } from '@dhis2/ui'
 |prefixIcon|element|||Add prefix icon|
 |readOnly|boolean|||Makes the input read-only|
 |required|boolean|||Indicates this input is required|
+|role|string|||Sets a role attribute on the input|
 |step|string|||The [native `step` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input#attr-step), for use when `type` is `'number'`|
 |tabIndex|string||||
 |type|inputTypes|||Type of input|
