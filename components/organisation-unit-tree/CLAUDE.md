@@ -137,9 +137,12 @@ in other packages.
   pointer is over its row or the row is focused. Hover is tree state:
   `OuTreeRowShell` reports pointer enter and leave through
   `onHoverChange`, the node row calls `setHovered`, and `useOuTreeNode`
-  exposes `isHovered`. The row shell takes the click (`onClick`): the node
-  row focuses and toggles from it, ignoring clicks that came from a button
-  inside the row, so the label and the toggle are plain spans.
+  exposes `isHovered`. A row takes no click of its own: the container
+  does (`useOuTreeClick`), focusing the tree and the row the click landed
+  in; a row's actions are its controls. The arrow (`OuTreeToggle`) is a
+  button like the eye and the retries; the label is a plain span until
+  selection gives it something to do. Those controls share
+  `keepTreeFocus` on mouse down, so a click leaves DOM focus on the tree.
   `OuTreeSearchInput` is glue (an `InputField` over `useOuTreeSearch`,
   with `role="searchbox"`), not part of `OuTree`; an app with its own
   input uses the hook. In Storybook the pieces are the
@@ -157,9 +160,11 @@ in other packages.
   maps the keys: Up, Down, Home and End move; Right opens or steps into;
   Left closes or steps out; Enter toggles; Shift+Enter moves DOM focus into
   the row's first control (`aria-keyshortcuts` says so on rows that have
-  one), Tab cycles the row's controls, Escape returns to the tree. The eye
-  and the retry buttons have `tabIndex=-1`, reached that way. Space is
-  reserved for selection. Every row is a `treeitem`: skeleton rows busy
+  one), Tab cycles the row's controls, Enter and Space act on the control
+  from the tree, so focus survives a control that goes away, Escape
+  returns to the tree. The arrow, the eye and the retry buttons have
+  `tabIndex=-1`, reached that way. Space on a row is reserved for
+  selection. Every row is a `treeitem`: skeleton rows busy
   and labelled "Loading", error rows labelled by their retry. In the
   search input, Down moves focus to the tree (through the provider's focus
   target, `useOuTreeFocusTarget`) and Escape clears.
@@ -173,8 +178,8 @@ in other packages.
   segment closes that branch and focuses its ancestor (`closeGuideBranch`),
   the old tree's click on the line; the keyboard gets there with Left
   repeated. Rows read `useOuTreeRowGuide(key)` for `litLevel` and
-  `isGuideAncestor`; the shell paints the segment and takes its click
-  without the row's `onClick`.
+  `isGuideAncestor`; the shell paints the segment and takes its click,
+  which does not reach the container.
 - **A failed first page means the node did not open.** `isOpen` is false
   while a node's children status is `failed`, unless the node has
   matching children, which it keeps listing; either way the row's body

@@ -63,9 +63,10 @@ Clearing the input puts the tree back as it was.
 The tree is one tab stop. Up and Down move the focused row, Home and End
 jump, Right opens a node or steps into it, Left closes a node or steps out
 to its parent, Enter toggles. Shift+Enter moves focus into the row's
-controls, the eye or a retry; Tab cycles them and Escape returns to the
-tree. From the search input, Down moves focus to the tree and Escape
-clears the search.
+controls, the arrow, the eye or a retry; Tab cycles them, Enter acts on
+one and Escape returns to the tree. A click focuses the row it lands in,
+and the arrow is the only part of a row that toggles. From the search
+input, Down moves focus to the tree and Escape clears the search.
 
 A guide line is a branch: hover a segment or an open node's toggle and the
 whole branch lights up; click it to close the branch. The focused row's
