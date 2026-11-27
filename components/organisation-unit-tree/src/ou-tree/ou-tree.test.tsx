@@ -1,6 +1,6 @@
 import { CustomDataProvider } from '@dhis2/app-runtime'
 import '@testing-library/jest-dom'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import {
@@ -42,7 +42,9 @@ describe('OuTree', () => {
         await waitFor(() => expect(nodeRows()).toHaveLength(2))
 
         await userEvent.click(
-            screen.getAllByTestId('dhis2-uicore-outree-toggle')[0]
+            within(
+                screen.getAllByTestId('dhis2-uicore-outree-toggle')[0]
+            ).getByRole('button')
         )
 
         await waitFor(() => expect(nodeRows()).toHaveLength(4))

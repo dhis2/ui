@@ -11,20 +11,6 @@ describe('OuTreeNodeLabel', () => {
         expect(screen.getByTestId('t')).not.toHaveAttribute('role')
     })
 
-    it('has the clickable class only when clickable', () => {
-        const { rerender } = render(
-            <OuTreeNodeLabel dataTest="t">x</OuTreeNodeLabel>
-        )
-        expect(screen.getByTestId('t')).not.toHaveClass('clickable')
-
-        rerender(
-            <OuTreeNodeLabel clickable dataTest="t">
-                x
-            </OuTreeNodeLabel>
-        )
-        expect(screen.getByTestId('t')).toHaveClass('clickable')
-    })
-
     it('has the result class only for a result', () => {
         const { rerender } = render(
             <OuTreeNodeLabel dataTest="t">x</OuTreeNodeLabel>

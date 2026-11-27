@@ -6,6 +6,7 @@ export interface OuTreeContainerProps {
     /** The element id of the focused row, while the container has focus. */
     activeDescendantId?: string
     onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>
+    onClick?: React.MouseEventHandler<HTMLDivElement>
     onFocus?: React.FocusEventHandler<HTMLDivElement>
     onBlur?: React.FocusEventHandler<HTMLDivElement>
     className?: string
@@ -16,14 +17,15 @@ export interface OuTreeContainerProps {
 /**
  * The tree's scroll element: fills its box, so the box needs a height. The
  * ref is the virtualiser's scroll element. It is also the element that
- * holds DOM focus for the tree, the one tab stop, naming the focused row;
- * the rows themselves are not focusable.
+ * holds DOM focus for the tree, the one tab stop, naming the focused row,
+ * and takes the keys and the clicks; the rows themselves are not focusable.
  */
 export const OuTreeContainer = forwardRef<HTMLDivElement, OuTreeContainerProps>(
     function OuTreeContainer(
         {
             activeDescendantId,
             onKeyDown,
+            onClick,
             onFocus,
             onBlur,
             className,
@@ -39,6 +41,7 @@ export const OuTreeContainer = forwardRef<HTMLDivElement, OuTreeContainerProps>(
                 tabIndex={0}
                 aria-activedescendant={activeDescendantId}
                 onKeyDown={onKeyDown}
+                onClick={onClick}
                 onFocus={onFocus}
                 onBlur={onBlur}
                 data-test={dataTest}

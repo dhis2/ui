@@ -107,35 +107,22 @@ describe('OuTreeRowShell', () => {
         expect(shell).not.toHaveAttribute('aria-keyshortcuts')
     })
 
-    it('calls onClick with the click event', async () => {
-        const onClick = jest.fn()
-        render(
-            <OuTreeRowShell depth={0} onClick={onClick} dataTest="t">
-                <span>x</span>
-            </OuTreeRowShell>
-        )
-
-        await userEvent.click(screen.getByText('x'))
-
-        expect(onClick).toHaveBeenCalledTimes(1)
-        expect(onClick.mock.calls[0][0].target).toBe(screen.getByText('x'))
-    })
-
-    it('lights the segment of the lit level, reports guide hover and takes the guide click without the row', async () => {
+    it('lights the segment of the lit level, reports guide hover and keeps the guide click from the container', async () => {
         const onGuideHover = jest.fn()
         const onGuideClick = jest.fn()
         const onClick = jest.fn()
         render(
-            <OuTreeRowShell
-                depth={3}
-                litLevel={1}
-                onGuideHover={onGuideHover}
-                onGuideClick={onGuideClick}
-                onClick={onClick}
-                dataTest="t"
-            >
-                x
-            </OuTreeRowShell>
+            <div onClick={onClick}>
+                <OuTreeRowShell
+                    depth={3}
+                    litLevel={1}
+                    onGuideHover={onGuideHover}
+                    onGuideClick={onGuideClick}
+                    dataTest="t"
+                >
+                    x
+                </OuTreeRowShell>
+            </div>
         )
         const indents = screen.getByTestId('t').querySelectorAll('.indent')
 

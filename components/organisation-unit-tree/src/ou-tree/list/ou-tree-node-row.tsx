@@ -48,7 +48,6 @@ export interface OuTreeNodeRowProps {
 
 interface DefaultLabelProps {
     node: StoredNode
-    clickable: boolean
     isResult: boolean
     splitMatches: MatchSplitter | undefined
     dataTest: string
@@ -57,16 +56,11 @@ interface DefaultLabelProps {
 /** The label slot when no renderLabel is given: the name, its matches marked. */
 const DefaultLabel = ({
     node,
-    clickable,
     isResult,
     splitMatches,
     dataTest,
 }: DefaultLabelProps) => (
-    <OuTreeNodeLabel
-        clickable={clickable}
-        result={isResult}
-        dataTest={`${dataTest}-label`}
-    >
+    <OuTreeNodeLabel result={isResult} dataTest={`${dataTest}-label`}>
         {isResult && splitMatches ? (
             <OuTreeMatchedText
                 segments={splitMatches(node.displayName)}
@@ -84,6 +78,7 @@ interface NodeBodyProps {
     loading: boolean
     failed: boolean
     onRetry: () => void
+    onToggle: () => void
     /** The toggle's line is the lit guide. */
     lit: boolean
     onToggleHover: (hovered: boolean) => void
@@ -102,6 +97,7 @@ const NodeBody = ({
     loading,
     failed,
     onRetry,
+    onToggle,
     lit,
     onToggleHover,
     dataTest,
@@ -120,6 +116,7 @@ const NodeBody = ({
                 leaf={node.leaf}
                 open={isOpen}
                 loading={isOpen && loading}
+                onToggle={onToggle}
                 lit={lit}
                 onHoverChange={onToggleHover}
                 dataTest={dataTest}
@@ -149,7 +146,6 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
         toggle,
         toggleRevealed,
         setHovered,
-        setFocused,
         setHoveredGuide,
         closeGuideBranch,
     } = useOuTreeActions()
@@ -170,19 +166,12 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
     const showsAllChildren = !pruned || isRevealed
     const failed = showsAllChildren && childrenStatus.status === 'failed'
     const loading = showsAllChildren && childrenStatus.status === 'loading'
-    const clickable = !node.leaf && !failed
+    const hasArrow = !node.leaf && !failed && !(isOpen && loading)
     // The eye swaps a visible list of matching children for all of them;
     // it shows while the pointer is over the row or the row is focused.
     const showsEye =
         pruned && hasMatchingChildren && isOpen && (isHovered || isFocused)
-    // A click anywhere on the row focuses it, and toggles it unless the
-    // click was a button's inside the row.
-    const onClick = (event: React.MouseEvent<HTMLDivElement>) => {
-        setFocused(row.id)
-        if (clickable && !(event.target as Element).closest('button')) {
-            toggle(row.id)
-        }
-    }
+    const hasControl = hasArrow || showsEye || failed
 
     return (
         <OuTreeRowShell
@@ -192,7 +181,7 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
             rowKind="node"
             id={row.id}
             ariaExpanded={node.leaf ? undefined : isOpen}
-            keyshortcuts={showsEye || failed ? 'Shift+Enter' : undefined}
+            keyshortcuts={hasControl ? 'Shift+Enter' : undefined}
             litLevel={litLevel}
             onGuideHover={(level) =>
                 setHoveredGuide(
@@ -203,7 +192,6 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
             onHoverChange={(hovered) =>
                 setHovered(hovered ? row.id : undefined)
             }
-            onClick={onClick}
             dataTest={`${dataTest}-row`}
         >
             <NodeBody
@@ -212,6 +200,7 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
                 loading={loading}
                 failed={failed}
                 onRetry={() => open(row.id)}
+                onToggle={onToggle}
                 lit={isGuideAncestor}
                 onToggleHover={(hovered) =>
                     setHoveredGuide(
@@ -234,7 +223,6 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
                 ) : (
                     <DefaultLabel
                         node={node}
-                        clickable={clickable}
                         isResult={isResult}
                         splitMatches={splitMatches}
                         dataTest={dataTest}

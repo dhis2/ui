@@ -156,7 +156,7 @@ export const LongNames = () => (
 )
 
 const renderLabel: RenderLabel = ({ node }) => (
-    <OuTreeNodeLabel clickable={!node.leaf}>
+    <OuTreeNodeLabel>
         {node.leaf ? '• ' : ''}
         {node.displayName}
         <span style={{ color: colors.grey600 }}> L{node.level}</span>
@@ -317,10 +317,10 @@ const Captioned = ({
 export const Toggle = () => (
     <Stack>
         <Captioned caption="closed">
-            <OuTreeToggle open={false} />
+            <OuTreeToggle open={false} onToggle={() => {}} />
         </Captioned>
         <Captioned caption="open">
-            <OuTreeToggle open />
+            <OuTreeToggle open onToggle={() => {}} />
         </Captioned>
         <Captioned caption="leaf (the toggle's space, nothing in it)">
             <OuTreeToggle leaf />
@@ -516,9 +516,6 @@ export const NodeLabel = () => (
         <Captioned caption="plain">
             <OuTreeNodeLabel>Central Province</OuTreeNodeLabel>
         </Captioned>
-        <Captioned caption="clickable">
-            <OuTreeNodeLabel clickable>Central Province</OuTreeNodeLabel>
-        </Captioned>
         <Captioned caption="wrapping in 160px">
             <div
                 style={{
@@ -539,14 +536,14 @@ export const RowShell = () => (
         <Captioned caption="depths 0 to 3, each with an open toggle and a label">
             {[0, 1, 2, 3].map((depth) => (
                 <OuTreeRowShell key={depth} depth={depth}>
-                    <OuTreeToggle open />
+                    <OuTreeToggle open onToggle={() => {}} />
                     <OuTreeNodeLabel>Depth {depth}</OuTreeNodeLabel>
                 </OuTreeRowShell>
             ))}
         </Captioned>
         <Captioned caption="depth 2 with a wrapped label, in 240px" width={240}>
             <OuTreeRowShell depth={2}>
-                <OuTreeToggle open />
+                <OuTreeToggle open onToggle={() => {}} />
                 <OuTreeNodeLabel>{LONG_NAME}</OuTreeNodeLabel>
             </OuTreeRowShell>
         </Captioned>

@@ -1,6 +1,8 @@
+import i18n from '@dhis2/d2-i18n'
 import { colors } from '@dhis2/ui-constants'
 import cx from 'classnames'
 import React from 'react'
+import { keepTreeFocus } from './row-control'
 
 interface ToggleOptions {
     /** The toggle's line, the node's own guide, is lit. */
@@ -11,15 +13,16 @@ interface ToggleOptions {
 }
 
 export type OuTreeToggleProps =
-    | ({ leaf: true; open?: never } & ToggleOptions)
-    | ({ leaf?: false; open: boolean } & ToggleOptions)
+    | ({ leaf: true; open?: never; onToggle?: never } & ToggleOptions)
+    | ({ leaf?: false; open: boolean; onToggle: () => void } & ToggleOptions)
 
 // Ported from components/node/src/toggle.js for the flat list. A leaf has
-// no toggle and gets the toggle's space, so labels line up. The row takes
-// the click.
+// no toggle and gets the toggle's space, so labels line up. The arrow is a
+// button out of the tab order, one of the row's controls.
 export const OuTreeToggle = ({
     leaf = false,
     open = false,
+    onToggle,
     lit = false,
     onHoverChange,
     dataTest,
@@ -32,7 +35,13 @@ export const OuTreeToggle = ({
         onPointerLeave={onHoverChange && (() => onHoverChange(false))}
     >
         {leaf ? null : (
-            <span>
+            <button
+                type="button"
+                tabIndex={-1}
+                aria-label={open ? i18n.t('Collapse') : i18n.t('Expand')}
+                onMouseDown={keepTreeFocus}
+                onClick={onToggle}
+            >
                 <svg
                     className="arrow"
                     xmlns="http://www.w3.org/2000/svg"
@@ -40,7 +49,7 @@ export const OuTreeToggle = ({
                 >
                     <path d="M15.7041 10.3329L12.1495 14.3318C12.0699 14.4213 11.9301 14.4213 11.8505 14.3318L8.29589 10.3329C8.18124 10.2039 8.2728 10 8.44537 10H15.5546C15.7272 10 15.8188 10.2039 15.7041 10.3329Z" />
                 </svg>
-            </span>
+            </button>
         )}
         <style jsx>{`
             .toggle {
@@ -64,17 +73,22 @@ export const OuTreeToggle = ({
             .lit::after {
                 background: ${colors.grey500};
             }
-            span {
+            button {
                 display: block;
                 position: relative;
                 z-index: 2;
                 width: 24px;
                 height: 24px;
-                fill: ${colors.grey900};
-            }
-            span:hover {
-                cursor: pointer;
+                margin: 0;
+                padding: 0;
+                border: none;
                 border-radius: 3px;
+                background: none;
+                fill: ${colors.grey900};
+                cursor: pointer;
+            }
+            button:hover,
+            button:focus-visible {
                 background: ${colors.grey100};
             }
             .arrow {

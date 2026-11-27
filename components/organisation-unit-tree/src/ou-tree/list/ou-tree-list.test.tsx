@@ -73,6 +73,11 @@ const rowsOfKind = (kind: string) =>
         .filter((row) => row.getAttribute('data-row-kind') === kind)
 const labels = () =>
     screen.queryAllByTestId('t-label').map((el) => el.firstChild?.textContent)
+/** The arrows, the toggles' buttons, in row order. */
+const arrows = () =>
+    screen
+        .queryAllByTestId('t-toggle')
+        .map((toggle) => within(toggle).getByRole('button'))
 
 describe('OuTreeList', () => {
     beforeEach(() => virtualizerMock.measureElement.mockClear())
@@ -253,10 +258,10 @@ describe('OuTreeList in search mode', () => {
         act(() => captured.actions?.search('Kabwe'))
         await waitFor(() => expect(rowsOfKind('node')).toHaveLength(4))
 
-        await userEvent.click(screen.getAllByTestId('t-toggle')[1])
+        await userEvent.click(arrows()[1])
         expect(names()).toEqual(['Zambia', 'Central Province'])
 
-        await userEvent.click(screen.getAllByTestId('t-toggle')[1])
+        await userEvent.click(arrows()[1])
         expect(names()).toHaveLength(4)
     })
 })
@@ -359,15 +364,35 @@ describe('OuTreeList keyboard', () => {
         focusTree()
         press('ArrowDown')
         expect(active()).toBe(rowsOfKind('node')[1])
+        const arrow = arrows()[1]
         const eye = screen.getByTestId('t-reveal')
 
         press('Enter', { shiftKey: true })
+        expect(document.activeElement).toBe(arrow)
+        expect(press('Tab')).toBe(false)
         expect(document.activeElement).toBe(eye)
         expect(press('Tab')).toBe(false)
+        expect(document.activeElement).toBe(arrow)
+        expect(press('Tab', { shiftKey: true })).toBe(false)
         expect(document.activeElement).toBe(eye)
         press('Escape')
         expect(document.activeElement).toBe(tree())
         expect(active()).toBe(rowsOfKind('node')[1])
+    })
+
+    it('Enter on an entered control acts on it from the tree, so the tree keeps focus when the control goes', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+        focusTree()
+        press('ArrowDown')
+        press('Enter', { shiftKey: true })
+        expect(document.activeElement).toBe(arrows()[1])
+
+        expect(press('Enter')).toBe(false)
+
+        expect(document.activeElement).toBe(tree())
+        expect(active()).toBe(rowsOfKind('node')[1])
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(5))
     })
 
     it('an arrow pressed inside a row returns to the tree and moves', async () => {
@@ -378,7 +403,7 @@ describe('OuTreeList keyboard', () => {
         focusTree()
         press('ArrowDown')
         press('Enter', { shiftKey: true })
-        expect(document.activeElement).toBe(screen.getByTestId('t-reveal'))
+        expect(document.activeElement).toBe(arrows()[1])
 
         press('ArrowDown')
 
@@ -386,7 +411,7 @@ describe('OuTreeList keyboard', () => {
         expect(active()).toBe(rowsOfKind('node')[2])
     })
 
-    it('clicking a row makes it the active row', async () => {
+    it('clicking a row makes it the active row and nothing more', async () => {
         renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
         await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
 
@@ -395,6 +420,18 @@ describe('OuTreeList keyboard', () => {
         expect(document.activeElement).toBe(tree())
         expect(active()).toBe(rowsOfKind('node')[2])
         expect(rowsOfKind('node')[2]).toHaveClass('focused')
+        expect(rowsOfKind('node')).toHaveLength(3)
+    })
+
+    it('clicking the arrow of a row makes it the active row and toggles it', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+
+        await userEvent.click(arrows()[1])
+
+        expect(document.activeElement).toBe(tree())
+        expect(active()).toBe(rowsOfKind('node')[1])
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(5))
     })
 
     it('Left and Right pressed inside a row return to the tree and act', async () => {
@@ -405,7 +442,7 @@ describe('OuTreeList keyboard', () => {
         focusTree()
         press('ArrowDown')
         press('Enter', { shiftKey: true })
-        expect(document.activeElement).toBe(screen.getByTestId('t-reveal'))
+        expect(document.activeElement).toBe(arrows()[1])
 
         expect(press('ArrowLeft')).toBe(false)
 

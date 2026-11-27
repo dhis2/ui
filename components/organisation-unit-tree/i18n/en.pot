@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-11-17T17:11:57.338Z\n"
-"PO-Revision-Date: 2026-11-17T17:11:57.338Z\n"
+"POT-Creation-Date: 2026-11-27T15:53:22.419Z\n"
+"PO-Revision-Date: 2026-11-27T15:53:22.419Z\n"
 
 msgid "No children match filter"
 msgstr "No children match filter"
@@ -43,6 +43,12 @@ msgstr "Loading"
 
 msgid "Search"
 msgstr "Search"
+
+msgid "Collapse"
+msgstr "Collapse"
+
+msgid "Expand"
+msgstr "Expand"
 
 msgid "Type at least {{count}} characters"
 msgid_plural "Type at least {{count}} characters"

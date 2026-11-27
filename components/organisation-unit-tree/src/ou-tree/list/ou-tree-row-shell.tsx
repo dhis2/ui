@@ -17,7 +17,7 @@ export interface OuTreeRowShellProps {
     litLevel?: number
     /** The pointer entered the guide segment at a level, or left it. */
     onGuideHover?: (level: number | undefined) => void
-    /** A click on the guide segment at a level; the row does not get it. */
+    /** A click on the guide segment at a level; the container does not get it. */
     onGuideClick?: (level: number) => void
     rowKind?:
         | 'node'
@@ -29,7 +29,6 @@ export interface OuTreeRowShellProps {
     id?: string
     /** Called with true when the pointer enters the row and false when it leaves. */
     onHoverChange?: (hovered: boolean) => void
-    onClick?: (event: React.MouseEvent<HTMLDivElement>) => void
     dataTest?: string
     className?: string
     children: React.ReactNode
@@ -37,7 +36,9 @@ export interface OuTreeRowShellProps {
 
 /**
  * The element every row sits in, a treeitem with one indent element per
- * level. Nothing is selectable yet, so every row says so.
+ * level. It is not focusable and takes no click: the container holds focus
+ * and the keys, and focuses the row a click lands in; a row's actions are
+ * its controls. Nothing is selectable yet, so every row says so.
  */
 export const OuTreeRowShell = ({
     depth,
@@ -53,7 +54,6 @@ export const OuTreeRowShell = ({
     rowKind,
     id,
     onHoverChange,
-    onClick,
     dataTest,
     className,
     children,
@@ -73,7 +73,6 @@ export const OuTreeRowShell = ({
         data-test={dataTest}
         onPointerEnter={onHoverChange && (() => onHoverChange(true))}
         onPointerLeave={onHoverChange && (() => onHoverChange(false))}
-        onClick={onClick}
     >
         {Array.from({ length: depth }, (_, level) => (
             <span

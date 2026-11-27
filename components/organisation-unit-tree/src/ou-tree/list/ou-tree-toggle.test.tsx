@@ -6,17 +6,41 @@ import { OuTreeToggle } from './ou-tree-toggle'
 
 describe('OuTreeToggle', () => {
     it('has the open class only when open', () => {
-        const { rerender } = render(<OuTreeToggle open={false} dataTest="t" />)
+        const { rerender } = render(
+            <OuTreeToggle open={false} onToggle={() => {}} dataTest="t" />
+        )
         expect(screen.getByTestId('t')).not.toHaveClass('open')
 
-        rerender(<OuTreeToggle open dataTest="t" />)
+        rerender(<OuTreeToggle open onToggle={() => {}} dataTest="t" />)
         expect(screen.getByTestId('t')).toHaveClass('open')
+    })
+
+    it('is a button out of the tab order, named by what it does, that toggles on click without taking focus', async () => {
+        const onToggle = jest.fn()
+        const { rerender } = render(
+            <OuTreeToggle open={false} onToggle={onToggle} dataTest="t" />
+        )
+        const button = screen.getByRole('button', { name: 'Expand' })
+
+        expect(button).toHaveAttribute('tabindex', '-1')
+        await userEvent.click(button)
+        expect(onToggle).toHaveBeenCalledTimes(1)
+        expect(document.activeElement).not.toBe(button)
+
+        rerender(<OuTreeToggle open onToggle={onToggle} dataTest="t" />)
+        expect(screen.getByRole('button', { name: 'Collapse' })).toBe(button)
     })
 
     it('has the lit class when lit, and reports hover', async () => {
         const onHoverChange = jest.fn()
         render(
-            <OuTreeToggle open lit onHoverChange={onHoverChange} dataTest="t" />
+            <OuTreeToggle
+                open
+                lit
+                onToggle={() => {}}
+                onHoverChange={onHoverChange}
+                dataTest="t"
+            />
         )
 
         expect(screen.getByTestId('t')).toHaveClass('lit')

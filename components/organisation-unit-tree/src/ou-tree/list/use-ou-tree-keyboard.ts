@@ -45,8 +45,9 @@ const cycleControls = (row: Element, from: HTMLElement, backwards: boolean) => {
 
 /**
  * A key pressed inside a row's control: Escape and Tab stay in the row,
- * a move key returns focus to the container and is then the tree's.
- * Returns true when the key is done with.
+ * Enter and Space act on the control from the tree, a move key returns
+ * focus to the container and is then the tree's. Returns true when the
+ * key is done with.
  */
 const keyInsideControl = (event: React.KeyboardEvent<HTMLElement>) => {
     const container = event.currentTarget
@@ -57,11 +58,20 @@ const keyInsideControl = (event: React.KeyboardEvent<HTMLElement>) => {
         return true
     }
     // A control in the tab order, such as the roots retry, was not
-    // entered from the tree: Tab leaves it as usual.
+    // entered from the tree: Tab leaves it and Enter acts as usual.
+    const entered = target.tabIndex < 0
     const row = target.closest('[role="treeitem"]')
-    if (event.key === 'Tab' && row && target.tabIndex < 0) {
+    if (event.key === 'Tab' && row && entered) {
         event.preventDefault()
         cycleControls(row, target, event.shiftKey)
+        return true
+    }
+    // Acting on an entered control ends the detour: focus is back on the
+    // tree before the control, which may go away, does its work.
+    if ((event.key === 'Enter' || event.key === ' ') && entered) {
+        event.preventDefault()
+        container.focus()
+        target.click()
         return true
     }
     if (!MOVES.has(event.key)) {
@@ -76,9 +86,10 @@ const keyInsideControl = (event: React.KeyboardEvent<HTMLElement>) => {
  * focused row, Right and Left open, close and step between levels, Enter
  * toggles a node and clicks the first control of any other row,
  * Shift+Enter moves DOM focus into the focused row's first control.
- * Inside a row reached that way, Tab cycles its controls and Escape
- * returns to the tree; a move key returns to the tree and moves. Without
- * a focused row, a move key starts at the first visible one.
+ * Inside a row reached that way, Tab cycles its controls, Enter and
+ * Space act on the control and return to the tree, Escape returns to the
+ * tree; a move key returns to the tree and moves. Without a focused row,
+ * a move key starts at the first visible one.
  */
 export const useOuTreeKeyboard = ({
     scrollRef,

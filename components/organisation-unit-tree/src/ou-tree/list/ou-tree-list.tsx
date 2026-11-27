@@ -7,6 +7,7 @@ import { OuTreeRootsRows } from './ou-tree-roots-rows'
 import { OuTreeRow } from './ou-tree-row'
 import { OuTreeVirtualRow } from './ou-tree-virtual-row'
 import { OuTreeVirtualSizer } from './ou-tree-virtual-sizer'
+import { useOuTreeClick } from './use-ou-tree-click'
 import { useOuTreeKeyboard } from './use-ou-tree-keyboard'
 import {
     type OuTreeVirtualRows,
@@ -94,10 +95,12 @@ export const OuTreeList = ({
         scrollToIndex: virtualRows.scrollToIndex,
         firstVisibleIndex: virtualRows.firstVisibleIndex,
     })
+    const onClick = useOuTreeClick()
     return (
         <OuTreeContainer
             ref={scrollRef}
             {...keyboard}
+            onClick={onClick}
             className={className}
             dataTest={dataTest}
         >
