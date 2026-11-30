@@ -126,6 +126,8 @@ describe('createTreeState', () => {
                 id: 'ou-1',
                 depth: 0,
                 view: 'full',
+                posInSet: 1,
+                setSize: 1,
             })
             expect(tree.store.getChildren('ou-1').status).toBe('loading')
             tree.close('ou-1')
@@ -217,6 +219,8 @@ describe('createTreeState', () => {
                 parentId: 'ou-6',
                 index: 2,
                 depth: 1,
+                posInSet: 3,
+                setSize: 6,
             })
         })
 

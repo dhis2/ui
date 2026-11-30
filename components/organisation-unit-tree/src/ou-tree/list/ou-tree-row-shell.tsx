@@ -16,6 +16,9 @@ export interface OuTreeRowShellProps {
     /** The id of the element that describes the row, a failed node's retry. */
     ariaDescribedBy?: string
     ariaBusy?: boolean
+    /** The row's place among its siblings; a result placeholder has none. */
+    posInSet?: number
+    setSize?: number
     /** Announced as `aria-keyshortcuts`: how to reach the row's controls. */
     keyshortcuts?: string
     /** The indent level whose guide segment is lit on this row. */
@@ -56,6 +59,8 @@ export const OuTreeRowShell = ({
     ariaLabelledBy,
     ariaDescribedBy,
     ariaBusy,
+    posInSet,
+    setSize,
     keyshortcuts,
     litLevel,
     onGuideHover,
@@ -83,6 +88,8 @@ export const OuTreeRowShell = ({
             aria-labelledby={ariaLabelledBy}
             aria-describedby={ariaDescribedBy}
             aria-busy={ariaBusy || undefined}
+            aria-posinset={posInSet}
+            aria-setsize={setSize}
             aria-keyshortcuts={keyshortcuts}
             data-row-kind={rowKind}
             data-id={id}

@@ -179,7 +179,11 @@ in other packages.
   returns to the tree. The arrow, the eye and the retry buttons have
   `tabIndex=-1`, reached that way. Space on a row is reserved for
   selection. Every row is a `treeitem`: skeleton rows busy
-  and labelled "Loading", error rows labelled by their retry. In the
+  and labelled "Loading", error rows labelled by their retry. A row
+  under a parent says its place among the siblings (`aria-posinset` of
+  `aria-setsize`, from the row): the slot count once page one arrived in
+  browse mode, the matching children in search mode, where the size is
+  `-1` until every result arrived; result placeholders have none. In the
   search input, Down moves focus to the tree (through the provider's focus
   target, `useOuTreeFocusTarget`) and Escape clears.
 - **A guide line is a branch, and lights up as one.** Each indent segment
@@ -215,11 +219,12 @@ in other packages.
   with its own control there is batch 5's problem to solve with the row's
   focus model.
 - **Rows are one tree's view of a position; the store's objects are
-  shared.** A node row is kind, id, depth and view, nothing from the
-  store: the row component reads the node, its children status and
-  whether it is a result through `useOuTreeNode`. `flattenRows` rebuilds
-  the rows on every change and reuses the previous build's object for a
-  row that would render the same (`rendersTheSame`: key, depth and view
+  shared.** A node row is kind, id, depth, view and its place among its
+  siblings (`posInSet`, `setSize`), nothing from the store: the row
+  component reads the node, its children status and whether it is a
+  result through `useOuTreeNode`. `flattenRows` rebuilds the rows on
+  every change and reuses the previous build's object for a row that
+  would render the same (`rendersTheSame`: key, depth, view and place
   for a node), so memoised rows skip and the virtualiser keeps its
   measurements.
 - **Use `useOuTreeActions` in components that act on the tree but must not

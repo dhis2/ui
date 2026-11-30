@@ -146,6 +146,26 @@ describe('OuTreeRowShell', () => {
         expect(onClick).not.toHaveBeenCalled()
     })
 
+    it("says the row's place among its siblings, when it has one", () => {
+        const { rerender } = render(
+            <OuTreeRowShell depth={2} posInSet={2} setSize={14} dataTest="t">
+                x
+            </OuTreeRowShell>
+        )
+        const shell = screen.getByTestId('t')
+
+        expect(shell).toHaveAttribute('aria-posinset', '2')
+        expect(shell).toHaveAttribute('aria-setsize', '14')
+
+        rerender(
+            <OuTreeRowShell depth={2} dataTest="t">
+                x
+            </OuTreeRowShell>
+        )
+        expect(shell).not.toHaveAttribute('aria-posinset')
+        expect(shell).not.toHaveAttribute('aria-setsize')
+    })
+
     it('reports the leaves it owes when it unmounts under the pointer', async () => {
         const onHoverChange = jest.fn()
         const onGuideHover = jest.fn()

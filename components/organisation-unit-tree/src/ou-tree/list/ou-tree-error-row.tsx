@@ -42,6 +42,8 @@ export const OuTreeErrorRow = memo(function OuTreeErrorRow({
             onGuideHover={onGuideHover}
             onGuideClick={onGuideClick}
             ariaLabel={i18n.t('Could not load. Retry')}
+            posInSet={row.kind === 'children-error' ? row.posInSet : undefined}
+            setSize={row.kind === 'children-error' ? row.setSize : undefined}
             keyshortcuts="Shift+Enter"
             rowKind={row.kind}
             dataTest={`${dataTest}-row`}

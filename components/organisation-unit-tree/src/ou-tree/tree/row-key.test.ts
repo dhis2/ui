@@ -8,6 +8,8 @@ describe('rowKey', () => {
                 id: 'ou-1',
                 depth: 0,
                 view: 'full',
+                posInSet: 1,
+                setSize: 1,
             })
         ).toBe('ou-1')
     })
@@ -19,6 +21,8 @@ describe('rowKey', () => {
                 parentId: 'ou-1',
                 index: 7,
                 depth: 1,
+                posInSet: 8,
+                setSize: 9,
             })
         ).toBe('children-skeleton:ou-1:7')
     })
@@ -32,6 +36,8 @@ describe('rowKey', () => {
                 page: 2,
                 error: new Error('x'),
                 depth: 1,
+                posInSet: 8,
+                setSize: 9,
             })
         ).toBe('children-error:ou-1:7')
     })

@@ -37,6 +37,13 @@ const describeRow = (
             return `${indent}${row.kind}@${row.page}`
     }
 }
+/** The row's place among its siblings; undefined for a result placeholder. */
+const placement = (row: Row) =>
+    row.kind === 'node' ||
+    row.kind === 'children-skeleton' ||
+    row.kind === 'children-error'
+        ? `${row.posInSet} of ${row.setSize}`
+        : undefined
 const summary = (store: NodeStore, rootIds: string[], ...open: string[]) =>
     flattenRows({
         rootNodes: rootNodesOf(store, rootIds),
@@ -112,6 +119,37 @@ describe('flattenRows', () => {
         ])
     })
 
+    it('places a root among the roots and a child, filled or empty, by its slot among the children', async () => {
+        const store = await zambia('ou-1', 'ou-2', 'ou-6')
+
+        expect(
+            flattenRows({
+                rootNodes: rootNodesOf(store, ['ou-1', 'ou-13']),
+                openIds: openSet(),
+                store,
+            }).rows.map(placement)
+        ).toEqual(['1 of 2', '2 of 2'])
+        expect(
+            flattenRows({
+                rootNodes: rootNodesOf(store, ['ou-1']),
+                openIds: openSet('ou-1', 'ou-2', 'ou-6'),
+                store,
+            }).rows.map(placement)
+        ).toEqual([
+            '1 of 1',
+            '1 of 2',
+            '1 of 2',
+            '2 of 2',
+            '1 of 6',
+            '2 of 6',
+            '3 of 6',
+            '4 of 6',
+            '5 of 6',
+            '6 of 6',
+            '2 of 2',
+        ])
+    })
+
     it('shows nothing under an open node whose page one is loading or failed, and says so on the row', async () => {
         const { api, nodeRequests, childrenRequests } = createManualTreeApi()
         const store = createNodeStore({ api })
@@ -180,6 +218,22 @@ describe('flattenRows', () => {
             '  children-error@3',
             '  children-error@3',
             '  children-skeleton#6',
+        ])
+        expect(
+            flattenRows({
+                rootNodes: rootNodesOf(store, ['p']),
+                openIds: openSet('p'),
+                store,
+            }).rows.map(placement)
+        ).toEqual([
+            '1 of 1',
+            '1 of 7',
+            '2 of 7',
+            '3 of 7',
+            '4 of 7',
+            '5 of 7',
+            '6 of 7',
+            '7 of 7',
         ])
     })
 
@@ -390,6 +444,48 @@ describe('flattenRows in search mode', () => {
         ])
     })
 
+    it('places a pruned row among the matching siblings, their count unknown until every result arrived', async () => {
+        const { rows } = await setup(['ou-8', 'ou-10'])
+
+        expect(rows({}).rows.map(placement)).toEqual([
+            '1 of 1',
+            '1 of 1',
+            '1 of 1',
+            '1 of 2',
+            '2 of 2',
+        ])
+        expect(rows({ total: 5 }).rows.map(placement)).toEqual([
+            '1 of -1',
+            '1 of -1',
+            '1 of -1',
+            '1 of -1',
+            '2 of -1',
+            undefined,
+            undefined,
+            undefined,
+        ])
+    })
+
+    it('places the children of a revealed node by their slot among all of them', async () => {
+        const { store, rows } = await setup(['ou-10'])
+        store.requestChildrenPage('ou-6', 1)
+        await flush()
+
+        expect(
+            rows({ revealedIds: new Set(['ou-6']) }).rows.map(placement)
+        ).toEqual([
+            '1 of 1',
+            '1 of 1',
+            '1 of 1',
+            '1 of 6',
+            '2 of 6',
+            '3 of 6',
+            '4 of 6',
+            '5 of 6',
+            '6 of 6',
+        ])
+    })
+
     it('shows nothing under a closed pruned node', async () => {
         const { rows } = await setup(['ou-8'])
 
@@ -515,6 +611,16 @@ describe('flattenRows in search mode', () => {
                 depth: 0,
             },
         ])
+    })
+
+    it('rebuilds a pruned row once the count of its siblings is known', async () => {
+        const { rows } = await setup(['ou-8'])
+        const first = rows({ loaded: 1, total: 2 })
+
+        const second = rows({ loaded: 2, total: 2 }, first)
+        expect(placement(first.rows[3])).toBe('1 of -1')
+        expect(placement(second.rows[3])).toBe('1 of 1')
+        expect(second.rows[3]).not.toBe(first.rows[3])
     })
 
     it('keeps row identity across rebuilds for pruned and placeholder rows', async () => {

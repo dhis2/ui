@@ -29,6 +29,8 @@ const setup = () => {
                     parentId: 'ou-1',
                     index: 3,
                     depth: 3,
+                    posInSet: 4,
+                    setSize: 6,
                 }}
                 dataTest="t"
             />
@@ -57,6 +59,14 @@ describe('OuTreeSkeletonRow', () => {
         expect(screen.getByTestId('t-toggle-space')).toBeInTheDocument()
         expect(screen.getByTestId('t-skeleton')).toBeInTheDocument()
         expect(screen.queryByRole('button')).toBeNull()
+    })
+
+    it('says its place among its siblings', () => {
+        setup()
+        const row = screen.getByRole('treeitem', { name: 'Loading' })
+
+        expect(row).toHaveAttribute('aria-posinset', '4')
+        expect(row).toHaveAttribute('aria-setsize', '6')
     })
 
     it('is a busy treeitem named Loading, with its element id, focused when its key is', () => {

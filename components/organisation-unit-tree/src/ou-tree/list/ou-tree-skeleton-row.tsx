@@ -39,6 +39,10 @@ export const OuTreeSkeletonRow = memo(function OuTreeSkeletonRow({
             onGuideClick={onGuideClick}
             ariaLabel={i18n.t('Loading')}
             ariaBusy
+            posInSet={
+                row.kind === 'children-skeleton' ? row.posInSet : undefined
+            }
+            setSize={row.kind === 'children-skeleton' ? row.setSize : undefined}
             rowKind={row.kind}
             dataTest={`${dataTest}-row`}
         >

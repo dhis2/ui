@@ -65,6 +65,8 @@ const setup = ({
                     id,
                     depth: 0,
                     view: 'full',
+                    posInSet: 2,
+                    setSize: 14,
                 }}
                 renderLabel={renderLabel}
                 dataTest="t"
@@ -150,6 +152,14 @@ describe('OuTreeNodeRow', () => {
         expect(row).toHaveAttribute('aria-expanded', 'false')
         expect(screen.getByTestId('t-label')).toHaveTextContent('Zambia')
         expect(screen.getByTestId('t-toggle')).toBeInTheDocument()
+    })
+
+    it('says its place among its siblings', async () => {
+        setup()
+        const row = await ready()
+
+        expect(row).toHaveAttribute('aria-posinset', '2')
+        expect(row).toHaveAttribute('aria-setsize', '14')
     })
 
     it('is named by its label slot alone, which holds no control', async () => {
