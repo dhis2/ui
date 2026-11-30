@@ -14,7 +14,7 @@ export interface OuTreeRowGuide {
 
 /**
  * What of the lit guide line a row shows, and the row's segments' part in
- * lighting and closing a branch, as the row shell reports them.
+ * lighting and closing a branch, as the row container reports them.
  */
 export const useOuTreeRowGuide = (key: string): OuTreeRowGuide => {
     const tree = useTreeState()

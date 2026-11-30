@@ -7,7 +7,7 @@ import {
     useOuTreeRowFocused,
     useOuTreeRowGuide,
 } from '../tree'
-import { OuTreeRowShell } from './ou-tree-row-shell'
+import { OuTreeRowContainer } from './ou-tree-row-container'
 import { OuTreeSkeleton } from './ou-tree-skeleton'
 import { OuTreeToggle } from './ou-tree-toggle'
 
@@ -30,7 +30,7 @@ export const OuTreeSkeletonRow = memo(function OuTreeSkeletonRow({
     const focused = useOuTreeRowFocused(key)
     const { litLevel, onGuideHover, onGuideClick } = useOuTreeRowGuide(key)
     return (
-        <OuTreeRowShell
+        <OuTreeRowContainer
             depth={row.depth}
             elementId={elementId}
             focused={focused}
@@ -48,6 +48,6 @@ export const OuTreeSkeletonRow = memo(function OuTreeSkeletonRow({
         >
             <OuTreeToggle leaf dataTest={`${dataTest}-toggle-space`} />
             <OuTreeSkeleton dataTest={`${dataTest}-skeleton`} />
-        </OuTreeRowShell>
+        </OuTreeRowContainer>
     )
 })

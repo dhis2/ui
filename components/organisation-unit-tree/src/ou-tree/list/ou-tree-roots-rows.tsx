@@ -1,7 +1,7 @@
 import i18n from '@dhis2/d2-i18n'
 import React from 'react'
 import { OuTreeRetrySkeleton } from './ou-tree-retry-skeleton'
-import { OuTreeRowShell } from './ou-tree-row-shell'
+import { OuTreeRowContainer } from './ou-tree-row-container'
 import { OuTreeSkeleton } from './ou-tree-skeleton'
 import { OuTreeToggle } from './ou-tree-toggle'
 
@@ -24,7 +24,7 @@ export const OuTreeRootsRows = ({
 }: OuTreeRootsRowsProps) => (
     <>
         {rootIds.map((id) => (
-            <OuTreeRowShell
+            <OuTreeRowContainer
                 key={id}
                 depth={0}
                 ariaLabel={
@@ -44,7 +44,7 @@ export const OuTreeRootsRows = ({
                 ) : (
                     <OuTreeSkeleton dataTest={`${dataTest}-skeleton`} />
                 )}
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         ))}
     </>
 )

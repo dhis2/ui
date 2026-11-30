@@ -135,9 +135,9 @@ in other packages.
   node's row body around the label slot, and `OuTreeRevealToggle` sits
   after the label of an open node with matching children while the
   pointer is over its row or the row is focused. Hover is tree state:
-  `OuTreeRowShell` reports pointer enter and leave through
+  `OuTreeRowContainer` reports pointer enter and leave through
   `onHoverChange`, the node row calls `setHovered`, and `useOuTreeNode`
-  exposes `isHovered`. The shell and the toggle report through
+  exposes `isHovered`. The row container and the toggle report through
   `useHoverReport`, which also reports the leave an unmount owes: an
   element removed under the pointer, the arrow behind the loader or a
   row scrolled out, fires no pointerleave. A row takes no click of its
@@ -197,9 +197,9 @@ in other packages.
   segment closes that branch and focuses its ancestor (`closeGuideBranch`),
   the old tree's click on the line; the keyboard gets there with Left
   repeated. Rows read `useOuTreeRowGuide(key)` for `litLevel`,
-  `isGuideAncestor` and the shell's `onGuideHover` and `onGuideClick`;
-  the shell paints the segment and takes its click, which does not reach
-  the container.
+  `isGuideAncestor` and the row container's `onGuideHover` and
+  `onGuideClick`; the row container paints the segment and takes its
+  click, which does not reach the tree container.
 - **A failed first page means the node did not open.** `isOpen` is false
   while a node's children status is `failed`, unless the node has
   matching children, which it keeps listing; either way the row's body

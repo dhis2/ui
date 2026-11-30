@@ -16,7 +16,7 @@ import { OuTreeNodeLabel } from './ou-tree-node-label'
 import { OuTreeNodeToggle } from './ou-tree-node-toggle'
 import { OuTreeRetryNode } from './ou-tree-retry-node'
 import { OuTreeRevealToggle } from './ou-tree-reveal-toggle'
-import { OuTreeRowShell } from './ou-tree-row-shell'
+import { OuTreeRowContainer } from './ou-tree-row-container'
 
 export type NodeRow = Extract<Row, { kind: 'node' }>
 
@@ -185,7 +185,7 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
     const retryId = `${elementId}-retry`
 
     return (
-        <OuTreeRowShell
+        <OuTreeRowContainer
             depth={row.depth}
             elementId={elementId}
             focused={isFocused}
@@ -249,6 +249,6 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
                     dataTest={`${dataTest}-reveal`}
                 />
             )}
-        </OuTreeRowShell>
+        </OuTreeRowContainer>
     )
 })

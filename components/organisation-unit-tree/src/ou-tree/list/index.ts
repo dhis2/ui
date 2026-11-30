@@ -19,7 +19,10 @@ export {
     OuTreeVirtualRow,
     type OuTreeVirtualRowProps,
 } from './ou-tree-virtual-row'
-export { OuTreeRowShell, type OuTreeRowShellProps } from './ou-tree-row-shell'
+export {
+    OuTreeRowContainer,
+    type OuTreeRowContainerProps,
+} from './ou-tree-row-container'
 export { OuTreeToggle, type OuTreeToggleProps } from './ou-tree-toggle'
 export {
     OuTreeNodeToggle,

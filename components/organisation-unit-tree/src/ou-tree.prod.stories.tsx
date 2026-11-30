@@ -15,7 +15,7 @@ import {
     OuTreeRetryNode,
     OuTreeRetrySkeleton,
     OuTreeRevealToggle,
-    OuTreeRowShell,
+    OuTreeRowContainer,
     OuTreeSearchInput,
     OuTreeSkeleton,
     OuTreeToggle,
@@ -346,11 +346,11 @@ export const RetryNode = () => (
             caption="a node whose children did not load (hover or focus for the sync icon)"
             width={240}
         >
-            <OuTreeRowShell depth={0}>
+            <OuTreeRowContainer depth={0}>
                 <OuTreeRetryNode onRetry={noop}>
                     <OuTreeNodeLabel>Rio de Janeiro</OuTreeNodeLabel>
                 </OuTreeRetryNode>
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         </Captioned>
     </Stack>
 )
@@ -481,20 +481,20 @@ export const RevealToggle = () => (
             caption="after the label of an open node with matching children, while the row is hovered"
             width={240}
         >
-            <OuTreeRowShell depth={0}>
+            <OuTreeRowContainer depth={0}>
                 <OuTreeToggle leaf />
                 <OuTreeNodeLabel>Minas Gerais</OuTreeNodeLabel>
                 <OuTreeRevealToggle revealed={false} onToggle={noop} />
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         </Captioned>
         <Captioned caption="revealed" width={240}>
-            <OuTreeRowShell depth={0}>
+            <OuTreeRowContainer depth={0}>
                 <OuTreeToggle leaf />
                 <OuTreeNodeLabel>Minas Gerais</OuTreeNodeLabel>
                 <OuTreeRevealToggle revealed onToggle={noop} />
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         </Captioned>
-        <Captioned caption="both, always visible (outside a row shell)">
+        <Captioned caption="both, always visible (outside a row container)">
             <div style={{ display: 'flex', gap: 8 }}>
                 <OuTreeRevealToggle revealed={false} onToggle={noop} />
                 <OuTreeRevealToggle revealed onToggle={noop} />
@@ -533,25 +533,25 @@ export const NodeLabel = () => (
 )
 NodeLabel.storyName = 'Building block: Node label'
 
-export const RowShell = () => (
+export const RowContainer = () => (
     <Stack>
         <Captioned caption="depths 0 to 3, each with an open toggle and a label">
             {[0, 1, 2, 3].map((depth) => (
-                <OuTreeRowShell key={depth} depth={depth}>
+                <OuTreeRowContainer key={depth} depth={depth}>
                     <OuTreeToggle open onToggle={() => {}} />
                     <OuTreeNodeLabel>Depth {depth}</OuTreeNodeLabel>
-                </OuTreeRowShell>
+                </OuTreeRowContainer>
             ))}
         </Captioned>
         <Captioned caption="depth 2 with a wrapped label, in 240px" width={240}>
-            <OuTreeRowShell depth={2}>
+            <OuTreeRowContainer depth={2}>
                 <OuTreeToggle open onToggle={() => {}} />
                 <OuTreeNodeLabel>{LONG_NAME}</OuTreeNodeLabel>
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         </Captioned>
     </Stack>
 )
-RowShell.storyName = 'Building block: Row shell'
+RowContainer.storyName = 'Building block: Row container'
 
 export const Structure = () => (
     <Stack>
@@ -570,11 +570,11 @@ export const Structure = () => (
                                 item={{ index, start: index * 24, key: index }}
                                 measureElement={noop}
                             >
-                                <OuTreeRowShell depth={0}>
+                                <OuTreeRowContainer depth={0}>
                                     <OuTreeNodeLabel>
                                         Row {index}
                                     </OuTreeNodeLabel>
-                                </OuTreeRowShell>
+                                </OuTreeRowContainer>
                             </OuTreeVirtualRow>
                         ))}
                     </OuTreeVirtualSizer>

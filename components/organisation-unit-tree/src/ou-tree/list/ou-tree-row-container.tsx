@@ -3,7 +3,7 @@ import cx from 'classnames'
 import React from 'react'
 import { useHoverReport } from './use-hover-report'
 
-export interface OuTreeRowShellProps {
+export interface OuTreeRowContainerProps {
     depth: number
     /** The element id `aria-activedescendant` names. */
     elementId?: string
@@ -44,13 +44,13 @@ export interface OuTreeRowShellProps {
 
 /**
  * The element every row sits in, a treeitem with one indent element per
- * level. It is not focusable and takes no click: the container holds focus
- * and the keys, and focuses the row a click lands in; a row's actions are
- * its controls. Nothing is selectable yet, so every row says so. The row
- * and its segments report the hover left when the shell unmounts under
- * the pointer, as a row scrolled out of the virtual range does.
+ * level. It is not focusable and takes no click: the tree container holds
+ * focus and the keys, and focuses the row a click lands in; a row's
+ * actions are its controls. Nothing is selectable yet, so every row says
+ * so. The row and its segments report the hover left when it unmounts
+ * under the pointer, as a row scrolled out of the virtual range does.
  */
-export const OuTreeRowShell = ({
+export const OuTreeRowContainer = ({
     depth,
     elementId,
     focused = false,
@@ -71,7 +71,7 @@ export const OuTreeRowShell = ({
     dataTest,
     className,
     children,
-}: OuTreeRowShellProps) => {
+}: OuTreeRowContainerProps) => {
     const hover = useHoverReport<true>(
         onHoverChange && ((over) => onHoverChange(over ?? false))
     )
@@ -79,7 +79,7 @@ export const OuTreeRowShell = ({
     return (
         <div
             id={elementId}
-            className={cx('shell', { focused }, className)}
+            className={cx('row', { focused }, className)}
             role="treeitem"
             aria-selected={false}
             aria-level={depth + 1}
@@ -116,7 +116,7 @@ export const OuTreeRowShell = ({
             ))}
             {children}
             <style jsx>{`
-                .shell {
+                .row {
                     min-height: 24px;
                     display: flex;
                     align-items: flex-start;

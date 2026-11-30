@@ -9,7 +9,7 @@ import {
     useOuTreeRowGuide,
 } from '../tree'
 import { OuTreeRetrySkeleton } from './ou-tree-retry-skeleton'
-import { OuTreeRowShell } from './ou-tree-row-shell'
+import { OuTreeRowContainer } from './ou-tree-row-container'
 import { OuTreeToggle } from './ou-tree-toggle'
 
 export type ErrorRow = Extract<Row, { kind: 'children-error' | 'result-error' }>
@@ -34,7 +34,7 @@ export const OuTreeErrorRow = memo(function OuTreeErrorRow({
             ? () => store.retryChildrenPage(row.parentId, row.page)
             : () => retryResultsPage(row.page)
     return (
-        <OuTreeRowShell
+        <OuTreeRowContainer
             depth={row.depth}
             elementId={elementId}
             focused={focused}
@@ -53,6 +53,6 @@ export const OuTreeErrorRow = memo(function OuTreeErrorRow({
                 onRetry={onRetry}
                 dataTest={`${dataTest}-retry`}
             />
-        </OuTreeRowShell>
+        </OuTreeRowContainer>
     )
 })

@@ -2,38 +2,38 @@ import '@testing-library/jest-dom'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
-import { OuTreeRowShell } from './ou-tree-row-shell'
+import { OuTreeRowContainer } from './ou-tree-row-container'
 
-describe('OuTreeRowShell', () => {
+describe('OuTreeRowContainer', () => {
     it('renders one indent element per level', () => {
         render(
-            <OuTreeRowShell depth={3} dataTest="t">
+            <OuTreeRowContainer depth={3} dataTest="t">
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
-        const shell = screen.getByTestId('t')
-        const indents = shell.querySelectorAll('.indent')
+        const row = screen.getByTestId('t')
+        const indents = row.querySelectorAll('.indent')
 
         expect(indents).toHaveLength(3)
         expect(
             Array.from(indents).map((el) => el.getAttribute('data-level'))
         ).toEqual(['0', '1', '2'])
         expect(indents[0]).toHaveAttribute('aria-hidden', 'true')
-        expect(shell).toHaveAttribute('aria-level', '4')
-        expect(shell).toHaveAttribute('role', 'treeitem')
-        expect(shell).toHaveAttribute('aria-selected', 'false')
+        expect(row).toHaveAttribute('aria-level', '4')
+        expect(row).toHaveAttribute('role', 'treeitem')
+        expect(row).toHaveAttribute('aria-selected', 'false')
     })
 
     it('reports hover changes through onHoverChange', async () => {
         const onHoverChange = jest.fn()
         render(
-            <OuTreeRowShell
+            <OuTreeRowContainer
                 depth={0}
                 dataTest="t"
                 onHoverChange={onHoverChange}
             >
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
 
         await userEvent.hover(screen.getByTestId('t'))
@@ -45,9 +45,9 @@ describe('OuTreeRowShell', () => {
 
     it('renders no indent at depth 0', () => {
         render(
-            <OuTreeRowShell depth={0} dataTest="t">
+            <OuTreeRowContainer depth={0} dataTest="t">
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
 
         expect(
@@ -57,7 +57,7 @@ describe('OuTreeRowShell', () => {
 
     it('is a treeitem with aria-expanded, kind and id when asked', () => {
         render(
-            <OuTreeRowShell
+            <OuTreeRowContainer
                 depth={0}
                 ariaExpanded={false}
                 rowKind="node"
@@ -65,18 +65,18 @@ describe('OuTreeRowShell', () => {
                 dataTest="t"
             >
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
-        const shell = screen.getByRole('treeitem')
+        const row = screen.getByRole('treeitem')
 
-        expect(shell).toHaveAttribute('aria-expanded', 'false')
-        expect(shell).toHaveAttribute('data-row-kind', 'node')
-        expect(shell).toHaveAttribute('data-id', 'ou-1')
+        expect(row).toHaveAttribute('aria-expanded', 'false')
+        expect(row).toHaveAttribute('data-row-kind', 'node')
+        expect(row).toHaveAttribute('data-id', 'ou-1')
     })
 
     it('renders the element id, the focus ring, the label, busy and the shortcut', () => {
         const { rerender } = render(
-            <OuTreeRowShell
+            <OuTreeRowContainer
                 depth={0}
                 elementId="outree-1-ou-1"
                 focused
@@ -88,29 +88,29 @@ describe('OuTreeRowShell', () => {
                 dataTest="t"
             >
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
-        const shell = screen.getByTestId('t')
+        const row = screen.getByTestId('t')
 
-        expect(shell).toHaveAttribute('id', 'outree-1-ou-1')
-        expect(shell).toHaveClass('focused')
-        expect(shell).toHaveAttribute('aria-label', 'Loading')
-        expect(shell).toHaveAttribute('aria-labelledby', 'name')
-        expect(shell).toHaveAttribute('aria-describedby', 'status')
-        expect(shell).toHaveAttribute('aria-busy', 'true')
-        expect(shell).toHaveAttribute('aria-keyshortcuts', 'Shift+Enter')
+        expect(row).toHaveAttribute('id', 'outree-1-ou-1')
+        expect(row).toHaveClass('focused')
+        expect(row).toHaveAttribute('aria-label', 'Loading')
+        expect(row).toHaveAttribute('aria-labelledby', 'name')
+        expect(row).toHaveAttribute('aria-describedby', 'status')
+        expect(row).toHaveAttribute('aria-busy', 'true')
+        expect(row).toHaveAttribute('aria-keyshortcuts', 'Shift+Enter')
 
         rerender(
-            <OuTreeRowShell depth={0} dataTest="t">
+            <OuTreeRowContainer depth={0} dataTest="t">
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
-        expect(shell).not.toHaveAttribute('id')
-        expect(shell).not.toHaveAttribute('aria-labelledby')
-        expect(shell).not.toHaveAttribute('aria-describedby')
-        expect(shell).not.toHaveClass('focused')
-        expect(shell).not.toHaveAttribute('aria-busy')
-        expect(shell).not.toHaveAttribute('aria-keyshortcuts')
+        expect(row).not.toHaveAttribute('id')
+        expect(row).not.toHaveAttribute('aria-labelledby')
+        expect(row).not.toHaveAttribute('aria-describedby')
+        expect(row).not.toHaveClass('focused')
+        expect(row).not.toHaveAttribute('aria-busy')
+        expect(row).not.toHaveAttribute('aria-keyshortcuts')
     })
 
     it('lights the segment of the lit level, reports guide hover and keeps the guide click from the container', async () => {
@@ -119,7 +119,7 @@ describe('OuTreeRowShell', () => {
         const onClick = jest.fn()
         render(
             <div onClick={onClick}>
-                <OuTreeRowShell
+                <OuTreeRowContainer
                     depth={3}
                     litLevel={1}
                     onGuideHover={onGuideHover}
@@ -127,7 +127,7 @@ describe('OuTreeRowShell', () => {
                     dataTest="t"
                 >
                     x
-                </OuTreeRowShell>
+                </OuTreeRowContainer>
             </div>
         )
         const indents = screen.getByTestId('t').querySelectorAll('.indent')
@@ -148,36 +148,41 @@ describe('OuTreeRowShell', () => {
 
     it("says the row's place among its siblings, when it has one", () => {
         const { rerender } = render(
-            <OuTreeRowShell depth={2} posInSet={2} setSize={14} dataTest="t">
+            <OuTreeRowContainer
+                depth={2}
+                posInSet={2}
+                setSize={14}
+                dataTest="t"
+            >
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
-        const shell = screen.getByTestId('t')
+        const row = screen.getByTestId('t')
 
-        expect(shell).toHaveAttribute('aria-posinset', '2')
-        expect(shell).toHaveAttribute('aria-setsize', '14')
+        expect(row).toHaveAttribute('aria-posinset', '2')
+        expect(row).toHaveAttribute('aria-setsize', '14')
 
         rerender(
-            <OuTreeRowShell depth={2} dataTest="t">
+            <OuTreeRowContainer depth={2} dataTest="t">
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
-        expect(shell).not.toHaveAttribute('aria-posinset')
-        expect(shell).not.toHaveAttribute('aria-setsize')
+        expect(row).not.toHaveAttribute('aria-posinset')
+        expect(row).not.toHaveAttribute('aria-setsize')
     })
 
     it('reports the leaves it owes when it unmounts under the pointer', async () => {
         const onHoverChange = jest.fn()
         const onGuideHover = jest.fn()
         const { unmount } = render(
-            <OuTreeRowShell
+            <OuTreeRowContainer
                 depth={2}
                 onHoverChange={onHoverChange}
                 onGuideHover={onGuideHover}
                 dataTest="t"
             >
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
         const indents = screen.getByTestId('t').querySelectorAll('.indent')
         await userEvent.hover(indents[1])
@@ -193,13 +198,13 @@ describe('OuTreeRowShell', () => {
     it('owes no leave once the pointer has left', async () => {
         const onHoverChange = jest.fn()
         const { unmount } = render(
-            <OuTreeRowShell
+            <OuTreeRowContainer
                 depth={0}
                 onHoverChange={onHoverChange}
                 dataTest="t"
             >
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
         await userEvent.hover(screen.getByTestId('t'))
         await userEvent.unhover(screen.getByTestId('t'))
@@ -212,9 +217,9 @@ describe('OuTreeRowShell', () => {
 
     it('omits aria-expanded when undefined', () => {
         render(
-            <OuTreeRowShell depth={0} dataTest="t">
+            <OuTreeRowContainer depth={0} dataTest="t">
                 x
-            </OuTreeRowShell>
+            </OuTreeRowContainer>
         )
 
         expect(screen.getByTestId('t')).not.toHaveAttribute('aria-expanded')
