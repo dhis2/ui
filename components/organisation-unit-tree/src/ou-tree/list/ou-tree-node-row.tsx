@@ -10,6 +10,7 @@ import {
     useOuTreeRowGuide,
     useOuTreeSearchTerm,
 } from '../tree'
+import { OuTreeLabelSlot } from './ou-tree-label-slot'
 import { OuTreeMatchedText } from './ou-tree-matched-text'
 import { OuTreeNodeLabel } from './ou-tree-node-label'
 import { OuTreeNodeToggle } from './ou-tree-node-toggle'
@@ -77,6 +78,10 @@ interface NodeBodyProps {
     isOpen: boolean
     loading: boolean
     failed: boolean
+    /** The label slot's element id, which names the row. */
+    labelId: string
+    /** The retry button's element id, which describes a failed row. */
+    retryId: string
     onRetry: () => void
     onToggle: () => void
     /** The toggle's line is the lit guide. */
@@ -96,6 +101,8 @@ const NodeBody = ({
     isOpen,
     loading,
     failed,
+    labelId,
+    retryId,
     onRetry,
     onToggle,
     lit,
@@ -103,10 +110,15 @@ const NodeBody = ({
     dataTest,
     children,
 }: NodeBodyProps) => {
+    const slot = <OuTreeLabelSlot id={labelId}>{children}</OuTreeLabelSlot>
     if (failed) {
         return (
-            <OuTreeRetryNode onRetry={onRetry} dataTest={`${dataTest}-retry`}>
-                {children}
+            <OuTreeRetryNode
+                id={retryId}
+                onRetry={onRetry}
+                dataTest={`${dataTest}-retry`}
+            >
+                {slot}
             </OuTreeRetryNode>
         )
     }
@@ -121,7 +133,7 @@ const NodeBody = ({
                 onHoverChange={onToggleHover}
                 dataTest={dataTest}
             />
-            {children}
+            {slot}
         </>
     )
 }
@@ -172,6 +184,10 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
     const showsEye =
         pruned && hasMatchingChildren && isOpen && (isHovered || isFocused)
     const hasControl = hasArrow || showsEye || failed
+    // The label names the row, so its controls do not; a failed node's
+    // retry describes it.
+    const labelId = `${elementId}-label`
+    const retryId = `${elementId}-retry`
 
     return (
         <OuTreeRowShell
@@ -181,6 +197,8 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
             rowKind="node"
             id={row.id}
             ariaExpanded={node.leaf ? undefined : isOpen}
+            ariaLabelledBy={labelId}
+            ariaDescribedBy={failed ? retryId : undefined}
             keyshortcuts={hasControl ? 'Shift+Enter' : undefined}
             litLevel={litLevel}
             onGuideHover={(level) =>
@@ -199,6 +217,8 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
                 isOpen={isOpen}
                 loading={loading}
                 failed={failed}
+                labelId={labelId}
+                retryId={retryId}
                 onRetry={() => open(row.id)}
                 onToggle={onToggle}
                 lit={isGuideAncestor}

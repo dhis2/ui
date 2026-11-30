@@ -152,6 +152,19 @@ describe('OuTreeNodeRow', () => {
         expect(screen.getByTestId('t-toggle')).toBeInTheDocument()
     })
 
+    it('is named by its label slot alone, which holds no control', async () => {
+        setup()
+        const row = await ready()
+        const slot = document.getElementById(
+            row.getAttribute('aria-labelledby') ?? ''
+        )
+
+        expect(slot).toHaveTextContent('Zambia')
+        expect(slot).toContainElement(screen.getByTestId('t-label'))
+        expect(slot).not.toContainElement(arrow())
+        expect(row).not.toHaveAttribute('aria-describedby')
+    })
+
     it('has only the toggle space and no aria-expanded for a leaf', async () => {
         setup({ id: 'ou-4' })
         const row = await ready()
@@ -244,14 +257,22 @@ describe('OuTreeNodeRow', () => {
 
         act(() => ref.tree.open('ou-1'))
         const retry = await screen.findByTestId('t-retry')
+        const row = screen.getByTestId('t-row')
 
-        expect(retry).toBe(screen.getByRole('button', { name: 'Zambia' }))
+        expect(retry).toBe(
+            screen.getByRole('button', {
+                name: 'Could not load children. Retry',
+            })
+        )
         expect(retry).toContainElement(screen.getByTestId('t-label'))
         expect(screen.queryByTestId('t-toggle')).toBeNull()
-        expect(screen.getByTestId('t-row')).toHaveAttribute(
-            'aria-expanded',
-            'false'
-        )
+        expect(row).toHaveAttribute('aria-expanded', 'false')
+        // Named by its label still, and described by the failure.
+        expect(
+            document.getElementById(row.getAttribute('aria-labelledby') ?? '')
+        ).toHaveTextContent('Zambia')
+        expect(row).toHaveAttribute('aria-describedby', retry.id)
+        expect(retry.id).not.toBe('')
     })
 
     it('does not toggle from the retry button, and announces the shortcut to reach it', async () => {
@@ -294,6 +315,12 @@ describe('OuTreeNodeRow', () => {
         expect(ref.tree.toggle).toHaveBeenCalledWith('ou-1')
         expect(screen.getByTestId('t-toggle')).toBeInTheDocument()
         expect(screen.queryByTestId('t-label')).toBeNull()
+        expect(
+            document.getElementById(
+                screen.getByTestId('t-row').getAttribute('aria-labelledby') ??
+                    ''
+            )
+        ).toHaveTextContent('Zambia/0')
         await waitFor(() =>
             expect(screen.getByTestId('t-row')).toHaveAttribute(
                 'aria-expanded',

@@ -7,6 +7,8 @@ import { keepTreeFocus } from './row-control'
 
 export interface OuTreeRetryNodeProps {
     onRetry: () => void
+    /** The element id the row's `aria-describedby` names. */
+    id?: string
     /** The label slot. */
     children: React.ReactNode
     dataTest?: string
@@ -16,10 +18,12 @@ export interface OuTreeRetryNodeProps {
  * A failed node's row body: a button with the error icon in the toggle's
  * place, the label slot and, shown on hover and focus, the sync icon.
  * Clicking opens the node again, which reloads its children. Out of the
- * tab order: the row's inner focus reaches it.
+ * tab order: the row's inner focus reaches it. Named by what it does, so
+ * the row, which it describes, keeps the label as its name.
  */
 export const OuTreeRetryNode = ({
     onRetry,
+    id,
     children,
     dataTest,
 }: OuTreeRetryNodeProps) => (
@@ -32,8 +36,10 @@ export const OuTreeRetryNode = ({
             <button
                 {...tooltip}
                 ref={ref as React.RefObject<HTMLButtonElement>}
+                id={id}
                 type="button"
                 tabIndex={-1}
+                aria-label={i18n.t('Could not load children. Retry')}
                 data-test={dataTest}
                 onMouseDown={keepTreeFocus}
                 onClick={onRetry}

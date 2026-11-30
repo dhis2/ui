@@ -81,6 +81,8 @@ describe('OuTreeRowShell', () => {
                 elementId="outree-1-ou-1"
                 focused
                 ariaLabel="Loading"
+                ariaLabelledBy="name"
+                ariaDescribedBy="status"
                 ariaBusy
                 keyshortcuts="Shift+Enter"
                 dataTest="t"
@@ -93,6 +95,8 @@ describe('OuTreeRowShell', () => {
         expect(shell).toHaveAttribute('id', 'outree-1-ou-1')
         expect(shell).toHaveClass('focused')
         expect(shell).toHaveAttribute('aria-label', 'Loading')
+        expect(shell).toHaveAttribute('aria-labelledby', 'name')
+        expect(shell).toHaveAttribute('aria-describedby', 'status')
         expect(shell).toHaveAttribute('aria-busy', 'true')
         expect(shell).toHaveAttribute('aria-keyshortcuts', 'Shift+Enter')
 
@@ -102,6 +106,8 @@ describe('OuTreeRowShell', () => {
             </OuTreeRowShell>
         )
         expect(shell).not.toHaveAttribute('id')
+        expect(shell).not.toHaveAttribute('aria-labelledby')
+        expect(shell).not.toHaveAttribute('aria-describedby')
         expect(shell).not.toHaveClass('focused')
         expect(shell).not.toHaveAttribute('aria-busy')
         expect(shell).not.toHaveAttribute('aria-keyshortcuts')
@@ -167,7 +173,11 @@ describe('OuTreeRowShell', () => {
     it('owes no leave once the pointer has left', async () => {
         const onHoverChange = jest.fn()
         const { unmount } = render(
-            <OuTreeRowShell depth={0} onHoverChange={onHoverChange} dataTest="t">
+            <OuTreeRowShell
+                depth={0}
+                onHoverChange={onHoverChange}
+                dataTest="t"
+            >
                 x
             </OuTreeRowShell>
         )

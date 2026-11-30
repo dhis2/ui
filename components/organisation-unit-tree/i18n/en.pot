@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-11-30T12:13:14.436Z\n"
-"PO-Revision-Date: 2026-11-30T12:13:14.436Z\n"
+"POT-Creation-Date: 2026-11-30T12:15:03.905Z\n"
+"PO-Revision-Date: 2026-11-30T12:15:03.905Z\n"
 
 msgid "No children match filter"
 msgstr "No children match filter"
@@ -28,6 +28,9 @@ msgstr "No results found"
 
 msgid "Could not load children. Click to retry"
 msgstr "Could not load children. Click to retry"
+
+msgid "Could not load children. Retry"
+msgstr "Could not load children. Retry"
 
 msgid "Could not load. Click to retry"
 msgstr "Could not load. Click to retry"

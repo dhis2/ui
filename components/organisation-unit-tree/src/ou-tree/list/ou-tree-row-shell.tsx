@@ -11,6 +11,10 @@ export interface OuTreeRowShellProps {
     focused?: boolean
     ariaExpanded?: boolean
     ariaLabel?: string
+    /** The id of the element that names the row, a node row's label slot. */
+    ariaLabelledBy?: string
+    /** The id of the element that describes the row, a failed node's retry. */
+    ariaDescribedBy?: string
     ariaBusy?: boolean
     /** Announced as `aria-keyshortcuts`: how to reach the row's controls. */
     keyshortcuts?: string
@@ -49,6 +53,8 @@ export const OuTreeRowShell = ({
     focused = false,
     ariaExpanded,
     ariaLabel,
+    ariaLabelledBy,
+    ariaDescribedBy,
     ariaBusy,
     keyshortcuts,
     litLevel,
@@ -74,6 +80,8 @@ export const OuTreeRowShell = ({
             aria-level={depth + 1}
             aria-expanded={ariaExpanded}
             aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            aria-describedby={ariaDescribedBy}
             aria-busy={ariaBusy || undefined}
             aria-keyshortcuts={keyshortcuts}
             data-row-kind={rowKind}
