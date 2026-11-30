@@ -174,9 +174,10 @@ in other packages.
   maps the keys: Up, Down, Home and End move; Right opens or steps into;
   Left closes or steps out; Enter toggles; Shift+Enter moves DOM focus into
   the row's first control (`aria-keyshortcuts` says so on rows that have
-  one), Tab cycles the row's controls, Enter and Space act on the control
-  from the tree, so focus survives a control that goes away, Escape
-  returns to the tree. The arrow, the eye and the retry buttons have
+  one), Tab moves along the row's controls and then out of the tree
+  (the container is focused and the browser's Tab goes on from it),
+  Enter and Space act on the control from the tree, so focus survives a
+  control that goes away, Escape returns to the tree. The arrow, the eye and the retry buttons have
   `tabIndex=-1`, reached that way. Space on a row is reserved for
   selection. Every row is a `treeitem`: skeleton rows busy
   and labelled "Loading", error rows labelled by their retry. A row

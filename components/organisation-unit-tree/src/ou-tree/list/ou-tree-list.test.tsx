@@ -372,11 +372,13 @@ describe('OuTreeList keyboard', () => {
         expect(rowsOfKind('node')).toHaveLength(3)
     })
 
-    it("Shift+Enter focuses the row's first control, Tab cycles within the row, Escape returns to the tree", async () => {
+    it("Shift+Enter focuses the row's first control, Tab moves to the next and then out of the tree, Escape returns to the tree", async () => {
         renderList({ rootIds: ['ou-1'] })
         await waitFor(() => expect(rowsOfKind('node')).toHaveLength(1))
         act(() => captured.actions?.search('Clinic'))
         await waitFor(() => expect(rowsOfKind('node')).toHaveLength(11))
+        const after = document.createElement('button')
+        document.body.append(after)
         focusTree()
         press('ArrowDown')
         expect(active()).toBe(rowsOfKind('node')[1])
@@ -385,15 +387,35 @@ describe('OuTreeList keyboard', () => {
 
         press('Enter', { shiftKey: true })
         expect(document.activeElement).toBe(arrow)
-        expect(press('Tab')).toBe(false)
+        await userEvent.tab()
         expect(document.activeElement).toBe(eye)
-        expect(press('Tab')).toBe(false)
+        await userEvent.tab({ shift: true })
         expect(document.activeElement).toBe(arrow)
-        expect(press('Tab', { shiftKey: true })).toBe(false)
-        expect(document.activeElement).toBe(eye)
         press('Escape')
         expect(document.activeElement).toBe(tree())
         expect(active()).toBe(rowsOfKind('node')[1])
+
+        // Past the last control, Tab leaves the tree.
+        press('Enter', { shiftKey: true })
+        await userEvent.tab()
+        expect(document.activeElement).toBe(eye)
+        await userEvent.tab()
+        expect(document.activeElement).toBe(after)
+        expect(rowsOfKind('node')[1]).not.toHaveClass('focused')
+        after.remove()
+    })
+
+    it('Shift+Tab before the first control leaves the tree backwards, from the container', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+        focusTree()
+        press('Enter', { shiftKey: true })
+        expect(document.activeElement).toBe(arrows()[0])
+
+        // The browser then navigates backwards from the container, which
+        // user-event cannot show: it navigates from the control.
+        expect(press('Tab', { shiftKey: true })).toBe(true)
+        expect(document.activeElement).toBe(tree())
     })
 
     it('Enter on an entered control acts on it from the tree, so the tree keeps focus when the control goes', async () => {
