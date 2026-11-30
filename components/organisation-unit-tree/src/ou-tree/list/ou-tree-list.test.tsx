@@ -423,6 +423,19 @@ describe('OuTreeList keyboard', () => {
         expect(rowsOfKind('node')).toHaveLength(3)
     })
 
+    it("clicking a control while focus is in another row's control returns focus to the tree", async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+        focusTree()
+        press('Enter', { shiftKey: true })
+        expect(document.activeElement).toBe(arrows()[0])
+
+        await userEvent.click(arrows()[2])
+
+        expect(document.activeElement).toBe(tree())
+        expect(active()).toBe(rowsOfKind('node')[2])
+    })
+
     it('clicking the arrow of a row makes it the active row and toggles it', async () => {
         renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
         await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))

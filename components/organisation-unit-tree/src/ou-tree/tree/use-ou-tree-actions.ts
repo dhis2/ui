@@ -16,6 +16,7 @@ export type OuTreeActions = Pick<
     | 'setHovered'
     | 'setFocused'
     | 'setHasFocus'
+    | 'getFocusedIndex'
     | 'focusRow'
     | 'focusFirst'
     | 'focusLast'
@@ -31,7 +32,8 @@ export type OuTreeActions = Pick<
 /**
  * The tree's methods and store from the nearest OuTreeProvider, without
  * subscribing: for components that act on the tree but need not re-render
- * when it changes.
+ * when it changes. `getFocusedIndex` reads the focused row as it is now,
+ * for a handler that runs before the render after a change.
  */
 export const useOuTreeActions = (): OuTreeActions => {
     const tree = useTreeState()
@@ -49,6 +51,7 @@ export const useOuTreeActions = (): OuTreeActions => {
             setHovered: tree.setHovered,
             setFocused: tree.setFocused,
             setHasFocus: tree.setHasFocus,
+            getFocusedIndex: tree.getFocusedIndex,
             focusRow: tree.focusRow,
             focusFirst: tree.focusFirst,
             focusLast: tree.focusLast,
