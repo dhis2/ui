@@ -3,7 +3,6 @@ import React, { memo } from 'react'
 import {
     type Row,
     rowKey,
-    useOuTreeActions,
     useOuTreeRowElementId,
     useOuTreeRowFocused,
     useOuTreeRowGuide,
@@ -29,20 +28,15 @@ export const OuTreeSkeletonRow = memo(function OuTreeSkeletonRow({
     const key = rowKey(row)
     const elementId = useOuTreeRowElementId(key)
     const focused = useOuTreeRowFocused(key)
-    const { litLevel } = useOuTreeRowGuide(key)
-    const { setHoveredGuide, closeGuideBranch } = useOuTreeActions()
+    const { litLevel, onGuideHover, onGuideClick } = useOuTreeRowGuide(key)
     return (
         <OuTreeRowShell
             depth={row.depth}
             elementId={elementId}
             focused={focused}
             litLevel={litLevel}
-            onGuideHover={(level) =>
-                setHoveredGuide(
-                    level === undefined ? undefined : { key, level }
-                )
-            }
-            onGuideClick={(level) => closeGuideBranch({ key, level })}
+            onGuideHover={onGuideHover}
+            onGuideClick={onGuideClick}
             ariaLabel={i18n.t('Loading')}
             ariaBusy
             rowKind={row.kind}

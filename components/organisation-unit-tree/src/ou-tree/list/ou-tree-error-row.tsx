@@ -24,12 +24,11 @@ export const OuTreeErrorRow = memo(function OuTreeErrorRow({
     row,
     dataTest = 'dhis2-uicore-outree',
 }: OuTreeErrorRowProps) {
-    const { store, retryResultsPage, setHoveredGuide, closeGuideBranch } =
-        useOuTreeActions()
+    const { store, retryResultsPage } = useOuTreeActions()
     const key = rowKey(row)
     const elementId = useOuTreeRowElementId(key)
     const focused = useOuTreeRowFocused(key)
-    const { litLevel } = useOuTreeRowGuide(key)
+    const { litLevel, onGuideHover, onGuideClick } = useOuTreeRowGuide(key)
     const onRetry =
         row.kind === 'children-error'
             ? () => store.retryChildrenPage(row.parentId, row.page)
@@ -40,12 +39,8 @@ export const OuTreeErrorRow = memo(function OuTreeErrorRow({
             elementId={elementId}
             focused={focused}
             litLevel={litLevel}
-            onGuideHover={(level) =>
-                setHoveredGuide(
-                    level === undefined ? undefined : { key, level }
-                )
-            }
-            onGuideClick={(level) => closeGuideBranch({ key, level })}
+            onGuideHover={onGuideHover}
+            onGuideClick={onGuideClick}
             ariaLabel={i18n.t('Could not load. Retry')}
             keyshortcuts="Shift+Enter"
             rowKind={row.kind}

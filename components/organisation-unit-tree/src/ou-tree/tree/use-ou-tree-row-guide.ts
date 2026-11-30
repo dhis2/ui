@@ -6,9 +6,16 @@ export interface OuTreeRowGuide {
     litLevel: number | undefined
     /** Whether this node is the lit branch's ancestor: its toggle line is lit. */
     isGuideAncestor: boolean
+    /** The pointer entered the row's guide segment at a level, or left it. */
+    onGuideHover: (level: number | undefined) => void
+    /** A click on the row's guide segment at a level closes that branch. */
+    onGuideClick: (level: number) => void
 }
 
-/** What of the lit guide line a row shows. */
+/**
+ * What of the lit guide line a row shows, and the row's segments' part in
+ * lighting and closing a branch, as the row shell reports them.
+ */
 export const useOuTreeRowGuide = (key: string): OuTreeRowGuide => {
     const tree = useTreeState()
     const litLevel = useSyncExternalStore(
@@ -19,8 +26,19 @@ export const useOuTreeRowGuide = (key: string): OuTreeRowGuide => {
         tree.subscribe,
         useCallback(() => tree.isGuideAncestor(key), [tree, key])
     )
+    const onGuideHover = useCallback(
+        (level: number | undefined) =>
+            tree.setHoveredGuide(
+                level === undefined ? undefined : { key, level }
+            ),
+        [tree, key]
+    )
+    const onGuideClick = useCallback(
+        (level: number) => tree.closeGuideBranch({ key, level }),
+        [tree, key]
+    )
     return useMemo(
-        () => ({ litLevel, isGuideAncestor }),
-        [litLevel, isGuideAncestor]
+        () => ({ litLevel, isGuideAncestor, onGuideHover, onGuideClick }),
+        [litLevel, isGuideAncestor, onGuideHover, onGuideClick]
     )
 }

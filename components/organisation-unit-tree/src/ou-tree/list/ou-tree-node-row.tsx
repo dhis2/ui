@@ -153,15 +153,10 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
         isHovered,
         isFocused,
     } = useOuTreeNode(row.id)
-    const {
-        open,
-        toggle,
-        toggleRevealed,
-        setHovered,
-        setHoveredGuide,
-        closeGuideBranch,
-    } = useOuTreeActions()
-    const { litLevel, isGuideAncestor } = useOuTreeRowGuide(row.id)
+    const { open, toggle, toggleRevealed, setHovered, setHoveredGuide } =
+        useOuTreeActions()
+    const { litLevel, isGuideAncestor, onGuideHover, onGuideClick } =
+        useOuTreeRowGuide(row.id)
     const searchTerm = useOuTreeSearchTerm()
     const splitMatches = useOuTreeMatchSplitter()
     const elementId = useOuTreeRowElementId(row.id)
@@ -201,12 +196,8 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
             ariaDescribedBy={failed ? retryId : undefined}
             keyshortcuts={hasControl ? 'Shift+Enter' : undefined}
             litLevel={litLevel}
-            onGuideHover={(level) =>
-                setHoveredGuide(
-                    level === undefined ? undefined : { key: row.id, level }
-                )
-            }
-            onGuideClick={(level) => closeGuideBranch({ key: row.id, level })}
+            onGuideHover={onGuideHover}
+            onGuideClick={onGuideClick}
             onHoverChange={(hovered) =>
                 setHovered(hovered ? row.id : undefined)
             }
