@@ -50,6 +50,25 @@ describe('OuTreeToggle', () => {
         expect(onHoverChange).toHaveBeenLastCalledWith(false)
     })
 
+    it('reports a leave when it unmounts under the pointer', async () => {
+        const onHoverChange = jest.fn()
+        const { unmount } = render(
+            <OuTreeToggle
+                open
+                onToggle={() => {}}
+                onHoverChange={onHoverChange}
+                dataTest="t"
+            />
+        )
+        await userEvent.hover(screen.getByTestId('t'))
+        expect(onHoverChange).toHaveBeenLastCalledWith(true)
+
+        unmount()
+
+        expect(onHoverChange).toHaveBeenLastCalledWith(false)
+        expect(onHoverChange).toHaveBeenCalledTimes(2)
+    })
+
     it('is empty space, hidden from assistive technology, for a leaf', () => {
         render(<OuTreeToggle leaf dataTest="t" />)
         const space = screen.getByTestId('t')

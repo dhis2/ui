@@ -140,6 +140,46 @@ describe('OuTreeRowShell', () => {
         expect(onClick).not.toHaveBeenCalled()
     })
 
+    it('reports the leaves it owes when it unmounts under the pointer', async () => {
+        const onHoverChange = jest.fn()
+        const onGuideHover = jest.fn()
+        const { unmount } = render(
+            <OuTreeRowShell
+                depth={2}
+                onHoverChange={onHoverChange}
+                onGuideHover={onGuideHover}
+                dataTest="t"
+            >
+                x
+            </OuTreeRowShell>
+        )
+        const indents = screen.getByTestId('t').querySelectorAll('.indent')
+        await userEvent.hover(indents[1])
+        expect(onHoverChange).toHaveBeenLastCalledWith(true)
+        expect(onGuideHover).toHaveBeenLastCalledWith(1)
+
+        unmount()
+
+        expect(onHoverChange).toHaveBeenLastCalledWith(false)
+        expect(onGuideHover).toHaveBeenLastCalledWith(undefined)
+    })
+
+    it('owes no leave once the pointer has left', async () => {
+        const onHoverChange = jest.fn()
+        const { unmount } = render(
+            <OuTreeRowShell depth={0} onHoverChange={onHoverChange} dataTest="t">
+                x
+            </OuTreeRowShell>
+        )
+        await userEvent.hover(screen.getByTestId('t'))
+        await userEvent.unhover(screen.getByTestId('t'))
+        onHoverChange.mockClear()
+
+        unmount()
+
+        expect(onHoverChange).not.toHaveBeenCalled()
+    })
+
     it('omits aria-expanded when undefined', () => {
         render(
             <OuTreeRowShell depth={0} dataTest="t">

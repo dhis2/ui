@@ -202,6 +202,21 @@ describe('OuTreeNodeRow', () => {
         expect(ref.tree.setHoveredGuide).toHaveBeenLastCalledWith(undefined)
     })
 
+    it("clears the node's guide when its hovered arrow goes behind the loader", async () => {
+        const ref = setup({ children: never })
+        await ready()
+        await userEvent.hover(screen.getByTestId('t-toggle'))
+        expect(ref.tree.setHoveredGuide).toHaveBeenLastCalledWith({
+            key: 'ou-1',
+            level: 0,
+        })
+
+        await userEvent.click(arrow())
+
+        expect(screen.getByTestId('t-loader')).toBeInTheDocument()
+        expect(ref.tree.setHoveredGuide).toHaveBeenLastCalledWith(undefined)
+    })
+
     it('has its element id, and no shortcut while it has no control, as a leaf', async () => {
         setup({ id: 'ou-4' })
         const row = await ready()

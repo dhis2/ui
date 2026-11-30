@@ -1,6 +1,7 @@
 import { colors, theme } from '@dhis2/ui-constants'
 import cx from 'classnames'
 import React from 'react'
+import { useHoverReport } from './use-hover-report'
 
 export interface OuTreeRowShellProps {
     depth: number
@@ -38,7 +39,9 @@ export interface OuTreeRowShellProps {
  * The element every row sits in, a treeitem with one indent element per
  * level. It is not focusable and takes no click: the container holds focus
  * and the keys, and focuses the row a click lands in; a row's actions are
- * its controls. Nothing is selectable yet, so every row says so.
+ * its controls. Nothing is selectable yet, so every row says so. The row
+ * and its segments report the hover left when the shell unmounts under
+ * the pointer, as a row scrolled out of the virtual range does.
  */
 export const OuTreeRowShell = ({
     depth,
@@ -57,72 +60,78 @@ export const OuTreeRowShell = ({
     dataTest,
     className,
     children,
-}: OuTreeRowShellProps) => (
-    <div
-        id={elementId}
-        className={cx('shell', { focused }, className)}
-        role="treeitem"
-        aria-selected={false}
-        aria-level={depth + 1}
-        aria-expanded={ariaExpanded}
-        aria-label={ariaLabel}
-        aria-busy={ariaBusy || undefined}
-        aria-keyshortcuts={keyshortcuts}
-        data-row-kind={rowKind}
-        data-id={id}
-        data-test={dataTest}
-        onPointerEnter={onHoverChange && (() => onHoverChange(true))}
-        onPointerLeave={onHoverChange && (() => onHoverChange(false))}
-    >
-        {Array.from({ length: depth }, (_, level) => (
-            <span
-                key={level}
-                className={cx('indent', { lit: level === litLevel })}
-                data-level={level}
-                aria-hidden
-                onPointerEnter={onGuideHover && (() => onGuideHover(level))}
-                onPointerLeave={onGuideHover && (() => onGuideHover(undefined))}
-                onClick={
-                    onGuideClick &&
-                    ((event) => {
-                        event.stopPropagation()
-                        onGuideClick(level)
-                    })
+}: OuTreeRowShellProps) => {
+    const hover = useHoverReport<true>(
+        onHoverChange && ((over) => onHoverChange(over ?? false))
+    )
+    const guideHover = useHoverReport<number>(onGuideHover)
+    return (
+        <div
+            id={elementId}
+            className={cx('shell', { focused }, className)}
+            role="treeitem"
+            aria-selected={false}
+            aria-level={depth + 1}
+            aria-expanded={ariaExpanded}
+            aria-label={ariaLabel}
+            aria-busy={ariaBusy || undefined}
+            aria-keyshortcuts={keyshortcuts}
+            data-row-kind={rowKind}
+            data-id={id}
+            data-test={dataTest}
+            onPointerEnter={() => hover.enter(true)}
+            onPointerLeave={hover.leave}
+        >
+            {Array.from({ length: depth }, (_, level) => (
+                <span
+                    key={level}
+                    className={cx('indent', { lit: level === litLevel })}
+                    data-level={level}
+                    aria-hidden
+                    onPointerEnter={() => guideHover.enter(level)}
+                    onPointerLeave={guideHover.leave}
+                    onClick={
+                        onGuideClick &&
+                        ((event) => {
+                            event.stopPropagation()
+                            onGuideClick(level)
+                        })
+                    }
+                />
+            ))}
+            {children}
+            <style jsx>{`
+                .shell {
+                    min-height: 24px;
+                    display: flex;
+                    align-items: flex-start;
+                    border-radius: 3px;
                 }
-            />
-        ))}
-        {children}
-        <style jsx>{`
-            .shell {
-                min-height: 24px;
-                display: flex;
-                align-items: flex-start;
-                border-radius: 3px;
-            }
-            .focused {
-                box-shadow: inset 0 0 0 2px ${theme.focus};
-            }
-            .indent {
-                flex-shrink: 0;
-                align-self: stretch;
-                width: 24px;
-                position: relative;
-            }
-            .indent::after {
-                content: '';
-                position: absolute;
-                top: 0;
-                bottom: 0;
-                inset-inline-start: 11px;
-                width: 1px;
-                background: ${colors.grey400};
-            }
-            .indent.lit {
-                cursor: pointer;
-            }
-            .indent.lit::after {
-                background: ${colors.grey500};
-            }
-        `}</style>
-    </div>
-)
+                .focused {
+                    box-shadow: inset 0 0 0 2px ${theme.focus};
+                }
+                .indent {
+                    flex-shrink: 0;
+                    align-self: stretch;
+                    width: 24px;
+                    position: relative;
+                }
+                .indent::after {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    bottom: 0;
+                    inset-inline-start: 11px;
+                    width: 1px;
+                    background: ${colors.grey400};
+                }
+                .indent.lit {
+                    cursor: pointer;
+                }
+                .indent.lit::after {
+                    background: ${colors.grey500};
+                }
+            `}</style>
+        </div>
+    )
+}
