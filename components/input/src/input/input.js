@@ -5,6 +5,7 @@ import cx from 'classnames'
 import PropTypes from 'prop-types'
 import React, { Component } from 'react'
 import css from 'styled-jsx/css'
+import i18n from '../locales/index.js'
 import { inputTypes } from './inputTypes.js'
 
 const styles = css`
@@ -224,6 +225,7 @@ export class Input extends Component {
                         type="button"
                         onClick={this.handleClear}
                         className="clear-button"
+                        aria-label={i18n.t('Clear')}
                     >
                         <IconCross16 color={colors.white} />
                     </button>
