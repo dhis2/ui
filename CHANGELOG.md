@@ -1,3 +1,10 @@
+# [10.23.0](https://github.com/dhis2/ui/compare/v10.22.0...v10.23.0) (2026-11-30)
+
+
+### Features
+
+* **select:** support icons on SimpleSingleSelect options (LIBS-878) ([#1793](https://github.com/dhis2/ui/issues/1793)) ([60d0a29](https://github.com/dhis2/ui/commit/60d0a291c3a6ac90f4b87323580df99242724ad7))
+
 # [10.22.0](https://github.com/dhis2/ui/compare/v10.21.1...v10.22.0) (2026-11-24)
 
 
