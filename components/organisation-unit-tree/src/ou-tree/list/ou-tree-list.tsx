@@ -1,3 +1,4 @@
+import i18n from '@dhis2/d2-i18n'
 import React, { useRef } from 'react'
 import { useOuTree, useOuTreeActions } from '../tree'
 import { OuTreeContainer } from './ou-tree-container'
@@ -15,6 +16,10 @@ import {
 } from './use-ou-tree-virtual-rows'
 
 export interface OuTreeListProps {
+    /** The tree's name; "Organisation units" unless given. */
+    ariaLabel?: string
+    /** The id of a visible element that names the tree, instead of `ariaLabel`. */
+    ariaLabelledBy?: string
     renderLabel?: RenderLabel
     className?: string
     dataTest?: string
@@ -78,12 +83,15 @@ const ListContent = ({
 
 /**
  * The scrolling, virtualised list of the tree's rows, one tab stop with the
- * treeview keys. Fills its box, so the box needs a height. Must be inside
+ * treeview keys, named "Organisation units" unless given a name or the
+ * element that names it. Fills its box, so the box needs a height. Must be inside
  * an OuTreeProvider. In search mode it shows the rows whatever the roots'
  * status, or the no-results line. The virtualiser lives here, always
  * mounted, so it keeps its measurements across those states.
  */
 export const OuTreeList = ({
+    ariaLabel = i18n.t('Organisation units'),
+    ariaLabelledBy,
     renderLabel,
     className,
     dataTest = 'dhis2-uicore-outree',
@@ -99,6 +107,8 @@ export const OuTreeList = ({
     return (
         <OuTreeContainer
             ref={scrollRef}
+            ariaLabel={ariaLabelledBy === undefined ? ariaLabel : undefined}
+            ariaLabelledBy={ariaLabelledBy}
             {...keyboard}
             onClick={onClick}
             className={className}

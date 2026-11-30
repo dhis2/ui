@@ -3,6 +3,10 @@ import cx from 'classnames'
 import React, { forwardRef } from 'react'
 
 export interface OuTreeContainerProps {
+    /** The tree's name, read when it is focused. */
+    ariaLabel?: string
+    /** The id of the element that names the tree, instead of `ariaLabel`. */
+    ariaLabelledBy?: string
     /** The element id of the focused row, while the container has focus. */
     activeDescendantId?: string
     onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>
@@ -23,6 +27,8 @@ export interface OuTreeContainerProps {
 export const OuTreeContainer = forwardRef<HTMLDivElement, OuTreeContainerProps>(
     function OuTreeContainer(
         {
+            ariaLabel,
+            ariaLabelledBy,
             activeDescendantId,
             onKeyDown,
             onClick,
@@ -38,6 +44,8 @@ export const OuTreeContainer = forwardRef<HTMLDivElement, OuTreeContainerProps>(
             <div
                 ref={ref}
                 role="tree"
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabelledBy}
                 tabIndex={0}
                 aria-activedescendant={activeDescendantId}
                 onKeyDown={onKeyDown}

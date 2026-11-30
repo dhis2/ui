@@ -56,6 +56,28 @@ describe('OuTree', () => {
         ])
     })
 
+    it('is a tree named "Organisation units" unless told otherwise', async () => {
+        const { rerender } = render(<OuTree rootIds={['ou-1']} />, { wrapper })
+        expect(
+            screen.getByRole('tree', { name: 'Organisation units' })
+        ).toBeInTheDocument()
+
+        rerender(<OuTree rootIds={['ou-1']} ariaLabel="Facilities" />)
+        expect(
+            screen.getByRole('tree', { name: 'Facilities' })
+        ).toBeInTheDocument()
+
+        rerender(
+            <>
+                <h2 id="heading">Districts</h2>
+                <OuTree rootIds={['ou-1']} ariaLabelledBy="heading" />
+            </>
+        )
+        const tree = screen.getByRole('tree', { name: 'Districts' })
+        expect(tree).not.toHaveAttribute('aria-label')
+        await waitFor(() => expect(nodeRows()).toHaveLength(1))
+    })
+
     it('applies a custom data-test attribute and class', async () => {
         render(
             <OuTree

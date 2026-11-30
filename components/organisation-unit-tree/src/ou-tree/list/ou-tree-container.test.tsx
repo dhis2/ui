@@ -40,6 +40,24 @@ describe('OuTreeContainer', () => {
         )
     })
 
+    it('carries the name it is given, or the element that names it', () => {
+        const { rerender } = render(
+            <OuTreeContainer ariaLabel="Units" dataTest="t">
+                x
+            </OuTreeContainer>
+        )
+        expect(screen.getByRole('tree', { name: 'Units' })).toBeInTheDocument()
+
+        rerender(
+            <OuTreeContainer ariaLabelledBy="heading" dataTest="t">
+                <h2 id="heading">Facilities</h2>
+            </OuTreeContainer>
+        )
+        expect(
+            screen.getByRole('tree', { name: 'Facilities' })
+        ).toHaveAttribute('aria-labelledby', 'heading')
+    })
+
     it('is a tab stop without an active descendant by default', () => {
         render(<OuTreeContainer dataTest="t">x</OuTreeContainer>)
         const tree = screen.getByRole('tree')
