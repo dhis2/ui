@@ -137,20 +137,34 @@ in other packages.
   pointer is over its row or the row is focused. Hover is tree state:
   `OuTreeRowShell` reports pointer enter and leave through
   `onHoverChange`, the node row calls `setHovered`, and `useOuTreeNode`
-  exposes `isHovered`. A row takes no click of its own: the container
-  does (`useOuTreeClick`), focusing the tree and the row the click landed
-  in; a row's actions are its controls. The arrow (`OuTreeToggle`) is a
-  button like the eye and the retries; the label is a plain span until
-  selection gives it something to do. Those controls share
-  `keepTreeFocus` on mouse down, so a click leaves DOM focus on the tree.
+  exposes `isHovered`. The shell and the toggle report through
+  `useHoverReport`, which also reports the leave an unmount owes: an
+  element removed under the pointer, the arrow behind the loader or a
+  row scrolled out, fires no pointerleave. A row takes no click of its
+  own: the container does (`useOuTreeClick`), focusing the row the click
+  landed in and then the tree, from an entered control too; a row's
+  actions are its controls. The arrow (`OuTreeToggle`) is a button like
+  the eye and the retries; the label is a plain span until selection
+  gives it something to do, inside `OuTreeLabelSlot`, an element with no
+  box of its own that names the row (`aria-labelledby`), so no control's
+  name gets into the row's. A failed node's retry button is named by what
+  it does, "Could not load children. Retry", and describes its row
+  (`aria-describedby`). Those controls share `keepTreeFocus` on mouse
+  down, so a click leaves DOM focus on the tree.
   `OuTreeSearchInput` is glue (an `InputField` over `useOuTreeSearch`,
   with `role="searchbox"`), not part of `OuTree`; an app with its own
   input uses the hook. In Storybook the pieces are the
   `Building block:` stories of the `OuTree` entry, after the tree's own.
 - **Focus is tree state and the container holds DOM focus.** The tree is
-  one tab stop: `OuTreeContainer` has `tabIndex=0` and names the focused
-  row through `aria-activedescendant`, since rows scroll out of the DOM
-  under virtualisation. The focused row is kept by key (`focusedKey`)
+  one tab stop: `OuTreeContainer` has `tabIndex=0`, a name (`ariaLabel`,
+  "Organisation units" unless given, or `ariaLabelledBy`), and names the
+  focused row through `aria-activedescendant`, since rows scroll out of
+  the DOM under virtualisation; the focused row itself stays rendered
+  wherever the viewport is (`useOuTreeVirtualRows`'s `rangeExtractor`),
+  so the id always resolves, and focus arriving on the container scrolls
+  it into view. A click focuses its row before the container, so the
+  focus handler reads the focused row live (`getFocusedIndex` on the
+  actions). The focused row is kept by key (`focusedKey`)
   with its last index as the fallback when the key is gone;
   `useOuTreeNode` exposes `isFocused`, `useOuTreeRowFocused(key)` serves
   the other rows, and `useOuTreeRowElementId(key)` gives a row its element
@@ -177,9 +191,10 @@ in other packages.
   row's parent branch is lit while the tree has focus. A click on a lit
   segment closes that branch and focuses its ancestor (`closeGuideBranch`),
   the old tree's click on the line; the keyboard gets there with Left
-  repeated. Rows read `useOuTreeRowGuide(key)` for `litLevel` and
-  `isGuideAncestor`; the shell paints the segment and takes its click,
-  which does not reach the container.
+  repeated. Rows read `useOuTreeRowGuide(key)` for `litLevel`,
+  `isGuideAncestor` and the shell's `onGuideHover` and `onGuideClick`;
+  the shell paints the segment and takes its click, which does not reach
+  the container.
 - **A failed first page means the node did not open.** `isOpen` is false
   while a node's children status is `failed`, unless the node has
   matching children, which it keeps listing; either way the row's body
