@@ -14,7 +14,6 @@ export type OuTreeActions = Pick<
     | 'search'
     | 'clearSearch'
     | 'setHovered'
-    | 'setFocused'
     | 'setHasFocus'
     | 'getFocusedIndex'
     | 'focusRow'
@@ -49,7 +48,6 @@ export const useOuTreeActions = (): OuTreeActions => {
             search: tree.search,
             clearSearch: tree.clearSearch,
             setHovered: tree.setHovered,
-            setFocused: tree.setFocused,
             setHasFocus: tree.setHasFocus,
             getFocusedIndex: tree.getFocusedIndex,
             focusRow: tree.focusRow,

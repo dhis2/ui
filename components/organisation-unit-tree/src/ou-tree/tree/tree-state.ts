@@ -130,7 +130,7 @@ export interface TreeState extends Subscribable {
     getFocusedKey(): string | undefined
     /** Whether the row is focused and the tree has DOM focus. */
     isFocused(key: string): boolean
-    /** Focuses a row by key, as a pointer down on it does. */
+    /** Focuses a row by key; a row in the list is focused by index, `focusRow`. */
     setFocused(key: string): void
     /** Whether the tree's container has DOM focus; set by the glue. */
     setHasFocus(hasFocus: boolean): void

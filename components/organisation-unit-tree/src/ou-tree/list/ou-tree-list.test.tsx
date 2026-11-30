@@ -535,8 +535,12 @@ describe('OuTreeList keyboard', () => {
         )
         const retry = jest.spyOn(captured.actions!.store, 'retryChildrenPage')
         focusTree()
-        act(() => captured.actions?.setFocused('children-error:ou-6:2'))
-        expect(active()).toBe(rowsOfKind('children-error')[0])
+        const errorRow = rowsOfKind('children-error')[0]
+        const index = Number(
+            errorRow.closest('[data-index]')?.getAttribute('data-index')
+        )
+        act(() => captured.actions?.focusRow(index))
+        expect(active()).toBe(errorRow)
 
         press('Enter')
 
