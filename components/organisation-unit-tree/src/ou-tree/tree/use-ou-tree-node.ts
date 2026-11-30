@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import type { ChildrenStatus, StoredNode } from '../node-store'
 import { useTreeState } from './ou-tree-provider'
+import { useOuTreeRowFocused } from './use-ou-tree-row-focused'
 
 export interface OuTreeNodeHandle {
     node: StoredNode | undefined
@@ -52,10 +53,7 @@ export const useOuTreeNode = (id: string): OuTreeNodeHandle => {
         tree.subscribe,
         useCallback(() => tree.isHovered(id), [tree, id])
     )
-    const isFocused = useSyncExternalStore(
-        tree.subscribe,
-        useCallback(() => tree.isFocused(id), [tree, id])
-    )
+    const isFocused = useOuTreeRowFocused(id)
     return useMemo(
         () => ({
             node,
