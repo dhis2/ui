@@ -3,7 +3,7 @@ import { colors, theme } from '@dhis2/ui-constants'
 import { IconErrorFilled16, IconSync16 } from '@dhis2/ui-icons'
 import { Tooltip } from '@dhis2-ui/tooltip'
 import React from 'react'
-import { keepTreeFocus } from './row-control'
+import { rowControlProps } from './row-control'
 
 export interface OuTreeRetryNodeProps {
     onRetry: () => void
@@ -38,10 +38,9 @@ export const OuTreeRetryNode = ({
                 ref={ref as React.RefObject<HTMLButtonElement>}
                 id={id}
                 type="button"
-                tabIndex={-1}
+                {...rowControlProps}
                 aria-label={i18n.t('Could not load children. Retry')}
                 data-test={dataTest}
-                onMouseDown={keepTreeFocus}
                 onClick={onRetry}
             >
                 <span className="icon" aria-hidden>

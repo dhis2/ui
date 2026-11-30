@@ -177,8 +177,13 @@ in other packages.
   one), Tab moves along the row's controls and then out of the tree
   (the container is focused and the browser's Tab goes on from it),
   Enter and Space act on the control from the tree, so focus survives a
-  control that goes away, Escape returns to the tree. The arrow, the eye and the retry buttons have
-  `tabIndex=-1`, reached that way. Space on a row is reserved for
+  control that goes away, Escape returns to the tree. A row's controls
+  are the elements that spread `rowControlProps` (`data-ou-tree-control`,
+  `tabIndex=-1`, the mouse-down guard): the arrow, the eye, the retry
+  buttons, and whatever a custom label marks that way; the hook finds
+  them by the attribute, disabled ones excluded, and nothing else in a
+  row is a control. The roots' retry is tabbable and unmarked, so Tab and
+  Enter on it are the browser's. Space on a row is reserved for
   selection. Every row is a `treeitem`: skeleton rows busy
   and labelled "Loading", error rows labelled by their retry. A row
   under a parent says its place among the siblings (`aria-posinset` of

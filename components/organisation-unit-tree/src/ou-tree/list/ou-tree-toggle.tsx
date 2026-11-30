@@ -2,7 +2,7 @@ import i18n from '@dhis2/d2-i18n'
 import { colors } from '@dhis2/ui-constants'
 import cx from 'classnames'
 import React from 'react'
-import { keepTreeFocus } from './row-control'
+import { rowControlProps } from './row-control'
 import { useHoverReport } from './use-hover-report'
 
 interface ToggleOptions {
@@ -44,9 +44,8 @@ export const OuTreeToggle = ({
             {leaf ? null : (
                 <button
                     type="button"
-                    tabIndex={-1}
+                    {...rowControlProps}
                     aria-label={open ? i18n.t('Collapse') : i18n.t('Expand')}
-                    onMouseDown={keepTreeFocus}
                     onClick={onToggle}
                 >
                     <svg

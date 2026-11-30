@@ -3,7 +3,7 @@ import { colors } from '@dhis2/ui-constants'
 import { IconView16, IconViewOff16 } from '@dhis2/ui-icons'
 import { Tooltip } from '@dhis2-ui/tooltip'
 import React from 'react'
-import { keepTreeFocus } from './row-control'
+import { rowControlProps } from './row-control'
 
 export interface OuTreeRevealToggleProps {
     revealed: boolean
@@ -31,10 +31,9 @@ export const OuTreeRevealToggle = ({
                     {...tooltip}
                     ref={ref as React.RefObject<HTMLButtonElement>}
                     type="button"
-                    tabIndex={-1}
+                    {...rowControlProps}
                     aria-label={name}
                     data-test={dataTest}
-                    onMouseDown={keepTreeFocus}
                     onClick={onToggle}
                 >
                     {revealed ? (

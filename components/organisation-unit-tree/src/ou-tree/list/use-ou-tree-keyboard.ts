@@ -5,6 +5,7 @@ import {
     useOuTreeRegisterFocusTarget,
     useOuTreeRowElementId,
 } from '../tree'
+import { ROW_CONTROL } from './row-control'
 
 export interface OuTreeKeyboardOptions {
     /** The container: holds DOM focus and receives the keys. */
@@ -21,10 +22,8 @@ export interface OuTreeKeyboard {
     onBlur: React.FocusEventHandler<HTMLElement>
 }
 
-const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]'
-
-const focusablesOf = (row: Element): HTMLElement[] =>
-    Array.from(row.querySelectorAll<HTMLElement>(FOCUSABLE))
+const controlsOf = (row: Element): HTMLElement[] =>
+    Array.from(row.querySelectorAll<HTMLElement>(ROW_CONTROL))
 
 const MOVES = new Set([
     'ArrowDown',
@@ -45,7 +44,7 @@ const tabFromControl = (
     event: React.KeyboardEvent<HTMLElement>,
     row: Element
 ) => {
-    const controls = focusablesOf(row)
+    const controls = controlsOf(row)
     const from = event.target as HTMLElement
     const next = controls[controls.indexOf(from) + (event.shiftKey ? -1 : 1)]
     if (next) {
@@ -71,9 +70,10 @@ const keyInsideControl = (event: React.KeyboardEvent<HTMLElement>) => {
         container.focus()
         return true
     }
-    // A control in the tab order, such as the roots retry, was not
-    // entered from the tree: Tab leaves it and Enter acts as usual.
-    const entered = target.tabIndex < 0
+    // A focusable element that is not a row control, such as the roots
+    // retry, was not entered from the tree: Tab leaves it and Enter acts
+    // as usual.
+    const entered = target.matches(ROW_CONTROL)
     const row = target.closest('[role="treeitem"]')
     if (event.key === 'Tab' && row && entered) {
         if (tabFromControl(event, row)) {
@@ -219,7 +219,7 @@ export const useOuTreeKeyboard = ({
                 const element = activeDescendantId
                     ? document.getElementById(activeDescendantId)
                     : null
-                const control = element && focusablesOf(element)[0]
+                const control = element && controlsOf(element)[0]
                 if (event.shiftKey) {
                     control?.focus()
                 } else if (node) {

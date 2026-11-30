@@ -37,7 +37,10 @@ export interface RenderLabelProps {
 /**
  * Renders the label slot of a node row; must be a stable function. While
  * the node's children failed to load, the slot sits inside the row's retry
- * button.
+ * button. A focusable element in the label spreads `rowControlProps` to
+ * be one of the row's controls: out of the page's tab order, reached from
+ * the row with Shift+Enter and then Tab, acted on with Enter or Space;
+ * without it the tree leaves the element alone.
  */
 export type RenderLabel = (props: RenderLabelProps) => React.ReactNode
 
