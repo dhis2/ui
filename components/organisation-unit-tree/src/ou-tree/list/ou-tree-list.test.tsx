@@ -295,6 +295,22 @@ describe('OuTreeList keyboard', () => {
         expect(rowsOfKind('node')[0]).not.toHaveClass('focused')
     })
 
+    it('scrolls the focused row into view when the tree is focused again', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+        focusTree()
+        press('ArrowDown')
+        act(() => tree().blur())
+        virtualizerMock.scrollToIndex.mockClear()
+
+        focusTree()
+
+        expect(active()).toBe(rowsOfKind('node')[1])
+        expect(virtualizerMock.scrollToIndex).toHaveBeenCalledWith(1, {
+            align: 'auto',
+        })
+    })
+
     it('moves the active row with the arrow keys, Home and End, and stays at the ends', async () => {
         renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
         await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))

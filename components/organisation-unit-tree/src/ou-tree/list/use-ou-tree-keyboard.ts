@@ -121,18 +121,29 @@ export const useOuTreeKeyboard = ({
         return () => registerFocusTarget(null)
     }, [registerFocusTarget, scrollRef])
 
-    // A click focuses its row before the container, so the row is read live.
+    // Focus on the container itself lands on the focused row, scrolled
+    // into view, or on the first visible row. A click focuses its row
+    // before the container, so the row is read live.
     const onFocus = useCallback<React.FocusEventHandler<HTMLElement>>(
         (event) => {
             setHasFocus(true)
-            if (
-                event.target === event.currentTarget &&
-                getFocusedIndex() === undefined
-            ) {
+            if (event.target !== event.currentTarget) {
+                return
+            }
+            const index = getFocusedIndex()
+            if (index === undefined) {
                 focusRow(firstVisibleIndex ?? 0)
+            } else {
+                scrollToIndex(index)
             }
         },
-        [setHasFocus, getFocusedIndex, focusRow, firstVisibleIndex]
+        [
+            setHasFocus,
+            getFocusedIndex,
+            focusRow,
+            firstVisibleIndex,
+            scrollToIndex,
+        ]
     )
 
     const onBlur = useCallback<React.FocusEventHandler<HTMLElement>>(

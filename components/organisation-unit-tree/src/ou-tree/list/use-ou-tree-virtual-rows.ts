@@ -1,4 +1,8 @@
-import { useVirtualizer } from '@tanstack/react-virtual'
+import {
+    type Range,
+    defaultRangeExtractor,
+    useVirtualizer,
+} from '@tanstack/react-virtual'
 import { useCallback, useEffect, useMemo } from 'react'
 import { rowKey, useOuTree } from '../tree'
 
@@ -28,7 +32,9 @@ export interface OuTreeVirtualRows {
 
 /**
  * Virtualises the tree's rows over a scroll element, measuring rows as they
- * render, and requests the children pages behind the visible range.
+ * render, and requests the children pages behind the visible range. The
+ * focused row is rendered wherever the viewport is, so the element
+ * `aria-activedescendant` names is always in the DOM.
  */
 export const useOuTreeVirtualRows = ({
     scrollRef,
@@ -41,16 +47,36 @@ export const useOuTreeVirtualRows = ({
         (index: number) => rowKey(tree.getRow(index)),
         [tree]
     )
+    const { focusedIndex } = tree
+    const rangeExtractor = useCallback(
+        (range: Range) => {
+            const indexes = defaultRangeExtractor(range)
+            if (
+                focusedIndex === undefined ||
+                focusedIndex >= range.count ||
+                indexes.includes(focusedIndex)
+            ) {
+                return indexes
+            }
+            return [...indexes, focusedIndex].sort((a, b) => a - b)
+        },
+        [focusedIndex]
+    )
     const virtualizer = useVirtualizer({
         count: tree.rowCount,
         getScrollElement: () => scrollRef.current,
         estimateSize: () => ESTIMATED_ROW_SIZE,
         overscan,
         getItemKey,
+        rangeExtractor,
     })
     const items = virtualizer.getVirtualItems()
-    const first = items[0]?.index
-    const last = items[items.length - 1]?.index
+    // The viewport and its overscan, without the pinned focused row.
+    const { range } = virtualizer
+    const first = range ? Math.max(range.startIndex - overscan, 0) : undefined
+    const last = range
+        ? Math.min(range.endIndex + overscan, tree.rowCount - 1)
+        : undefined
 
     useEffect(() => {
         if (first === undefined || last === undefined) {

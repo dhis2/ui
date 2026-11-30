@@ -1,5 +1,12 @@
+export const { defaultRangeExtractor } = jest.requireActual(
+    '@tanstack/react-virtual'
+)
 export const measureElement = jest.fn()
 export const scrollToIndex = jest.fn()
+/** The visible range the mock reports, instead of every row. */
+export const visibleRange: {
+    current?: { startIndex: number; endIndex: number }
+} = {}
 export const useVirtualizer = jest.fn(
     (options: {
         count: number
@@ -15,7 +22,10 @@ export const useVirtualizer = jest.fn(
         getTotalSize: () => options.count * 24,
         range:
             options.count > 0
-                ? { startIndex: 0, endIndex: options.count - 1 }
+                ? (visibleRange.current ?? {
+                      startIndex: 0,
+                      endIndex: options.count - 1,
+                  })
                 : null,
         measureElement,
         scrollToIndex,
