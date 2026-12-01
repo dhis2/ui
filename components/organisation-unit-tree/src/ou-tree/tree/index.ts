@@ -20,6 +20,7 @@ export {
     type PrunedTree,
     resultsPageOf,
 } from './pruned-tree'
+export { type RowControl } from './row-controls'
 export { rowKey } from './row-key'
 export type {
     Guide,

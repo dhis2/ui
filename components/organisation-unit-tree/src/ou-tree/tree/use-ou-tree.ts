@@ -13,6 +13,10 @@ export type OuTreeHandle = {
     focusedIndex: number | undefined
     /** The focused row's key, or undefined. */
     focusedKey: string | undefined
+    /** The entered control's id, while a control of the focused row holds focus. */
+    enteredControlId: number | undefined
+    /** Whether the tree's container has DOM focus. */
+    hasFocus: boolean
     /** Changes whenever the tree does; a key for memoisation downstream. */
     version: number
 } & Pick<
@@ -43,6 +47,8 @@ export const useOuTree = (): OuTreeHandle => {
             searchStatus: tree.getSearchStatus(),
             focusedIndex: tree.getFocusedIndex(),
             focusedKey: tree.getFocusedKey(),
+            enteredControlId: tree.getEnteredControl()?.id,
+            hasFocus: tree.hasFocus(),
             getRow: tree.getRow,
             getRowIndex: tree.getRowIndex,
             open: tree.open,

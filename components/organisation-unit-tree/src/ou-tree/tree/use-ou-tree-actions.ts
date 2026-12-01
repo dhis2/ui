@@ -23,6 +23,13 @@ export type OuTreeActions = Pick<
     | 'focusPrevious'
     | 'focusParent'
     | 'focusChild'
+    | 'enterRow'
+    | 'focusNextControl'
+    | 'focusPreviousControl'
+    | 'leaveRow'
+    | 'getEnteredControl'
+    | 'isControlEntered'
+    | 'getFirstControl'
     | 'setHoveredGuide'
     | 'closeGuideBranch'
     | 'store'
@@ -57,6 +64,13 @@ export const useOuTreeActions = (): OuTreeActions => {
             focusPrevious: tree.focusPrevious,
             focusParent: tree.focusParent,
             focusChild: tree.focusChild,
+            enterRow: tree.enterRow,
+            focusNextControl: tree.focusNextControl,
+            focusPreviousControl: tree.focusPreviousControl,
+            leaveRow: tree.leaveRow,
+            getEnteredControl: tree.getEnteredControl,
+            isControlEntered: tree.isControlEntered,
+            getFirstControl: tree.getFirstControl,
             setHoveredGuide: tree.setHoveredGuide,
             closeGuideBranch: tree.closeGuideBranch,
             store: tree.store,

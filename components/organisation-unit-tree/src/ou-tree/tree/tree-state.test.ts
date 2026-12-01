@@ -4,6 +4,7 @@ import {
     zambiaOrgUnits,
 } from '../__fixtures__'
 import { createNodeStore } from '../node-store'
+import { rowKey } from './row-key'
 import { createTreeState, TreeState } from './tree-state'
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -596,5 +597,88 @@ describe('lit guide', () => {
         expect(ids(tree)).toEqual(['ou-1'])
         expect(tree.getFocusedKey()).toBe('ou-1')
         expect(tree.litLevel('ou-1')).toBeUndefined()
+    })
+})
+
+describe('row controls', () => {
+    const buttons = (...names: string[]) =>
+        names.map((name) => {
+            const button = document.createElement('button')
+            button.textContent = name
+            document.body.append(button)
+            return button
+        })
+    afterEach(() => {
+        document.body.innerHTML = ''
+    })
+
+    it("enters the focused row's first control, steps through them and leaves", async () => {
+        const { tree } = setup(['ou-1'])
+        await flush()
+        tree.focusRow(0)
+        const [first, second] = buttons('first', 'second')
+        const key = rowKey(tree.getRow(0))
+        tree.registerRowControl(key, second)
+        tree.registerRowControl(key, first)
+
+        expect(tree.enterRow()).toBe(true)
+        expect(tree.getEnteredControl()?.element).toBe(first)
+        expect(tree.focusNextControl()).toBe(true)
+        expect(tree.getEnteredControl()?.element).toBe(second)
+        expect(tree.focusNextControl()).toBe(false)
+        expect(tree.getEnteredControl()).toBeUndefined()
+
+        tree.enterRow()
+        expect(tree.focusPreviousControl()).toBe(false)
+        tree.enterRow()
+        tree.leaveRow()
+        expect(tree.getEnteredControl()).toBeUndefined()
+    })
+
+    it('a row focus change ends inner focus', async () => {
+        const { tree } = setup(['ou-1'], { initiallyOpen: ['ou-1'] })
+        await flush()
+        tree.focusRow(0)
+        const [button] = buttons('only')
+        tree.registerRowControl(rowKey(tree.getRow(0)), button)
+        tree.enterRow()
+        expect(tree.getEnteredControl()?.element).toBe(button)
+
+        tree.focusNext()
+        expect(tree.getEnteredControl()).toBeUndefined()
+    })
+
+    it('unregistering the entered control ends inner focus and notifies', async () => {
+        const { tree } = setup(['ou-1'])
+        await flush()
+        tree.focusRow(0)
+        const [button] = buttons('only')
+        const key = rowKey(tree.getRow(0))
+        const id = tree.registerRowControl(key, button)
+        tree.enterRow()
+        const listener = jest.fn()
+        tree.subscribe(listener)
+
+        tree.unregisterRowControl(key, id)
+        expect(listener).toHaveBeenCalledTimes(1)
+        expect(tree.getEnteredControl()).toBeUndefined()
+        expect(tree.isControlEntered(id)).toBe(false)
+    })
+
+    it("getFirstControl is the focused row's first control, undefined without one", async () => {
+        const { tree } = setup(['ou-1'])
+        await flush()
+        expect(tree.getFirstControl()).toBeUndefined()
+        tree.focusRow(0)
+        expect(tree.getFirstControl()).toBeUndefined()
+        const [first, second] = buttons('first', 'second')
+        const key = rowKey(tree.getRow(0))
+        tree.registerRowControl(key, second)
+        tree.registerRowControl(key, first)
+
+        expect(tree.getFirstControl()?.element).toBe(first)
+        expect(tree.hasFocus()).toBe(false)
+        tree.setHasFocus(true)
+        expect(tree.hasFocus()).toBe(true)
     })
 })

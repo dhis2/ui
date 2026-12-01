@@ -20,6 +20,7 @@ import {
     type PrunedTree,
     resultsPageOf,
 } from './pruned-tree'
+import { createRowControls, type RowControl } from './row-controls'
 import { rowKey } from './row-key'
 import { SEARCH_DEBOUNCE_MS, SEARCH_MIN_LENGTH } from './search-constants'
 
@@ -134,6 +135,24 @@ export interface TreeState extends Subscribable {
     setFocused(key: string): void
     /** Whether the tree's container has DOM focus; set by the glue. */
     setHasFocus(hasFocus: boolean): void
+    hasFocus(): boolean
+    /**
+     * Inner focus: the focused row's controls, registered by the elements
+     * as they mount, and the entered one, which holds DOM focus inside the
+     * row. Any row focus change ends it.
+     */
+    registerRowControl(rowKey: string, element: HTMLElement): number
+    unregisterRowControl(rowKey: string, id: number): void
+    /** Enters the focused row's first control; false when it has none. */
+    enterRow(): boolean
+    /** Enters the next (previous) control; false, and none entered, past the end. */
+    focusNextControl(): boolean
+    focusPreviousControl(): boolean
+    leaveRow(): void
+    getEnteredControl(): RowControl | undefined
+    isControlEntered(id: number): boolean
+    /** The focused row's first control, for Enter on a row that is not a node. */
+    getFirstControl(): RowControl | undefined
     /**
      * The treeview moves. Each focuses the row it names and returns its
      * index, or returns undefined and changes nothing when there is no
@@ -229,6 +248,7 @@ export const createTreeState = ({
     let focusedIndex: number | undefined
     let hasFocus = false
     let hoveredGuide: Guide | undefined
+    const controls = createRowControls()
     let debounce: ReturnType<typeof setTimeout> | undefined
     let searchStatus: SearchStatus = { status: 'idle' }
     let rootsStatus: RootsStatus = { status: 'loading' }
@@ -569,6 +589,7 @@ export const createTreeState = ({
     // -- Focus --
 
     const resetFocus = () => {
+        controls.leave()
         focusedKey = undefined
         focusedIndex = undefined
     }
@@ -597,6 +618,7 @@ export const createTreeState = ({
         if (index < 0 || index >= rows.length) {
             return undefined
         }
+        controls.leave()
         focusedKey = rowKey(rows[index])
         focusedIndex = index
         notify()
@@ -652,6 +674,38 @@ export const createTreeState = ({
         }
         hasFocus = value
         notify()
+    }
+
+    // -- Inner focus --
+
+    const notified = (changed: boolean) => {
+        if (changed) {
+            notify()
+        }
+        return changed
+    }
+    const enterRow = () => {
+        const key = getFocusedKey()
+        return key !== undefined && notified(controls.enter(key))
+    }
+    // A move past the end leaves the row, which is a change too.
+    const moveControl = (move: () => boolean) => {
+        const had = controls.getEntered() !== undefined
+        const moved = move()
+        notified(moved || had)
+        return moved
+    }
+    const focusNextControl = () => moveControl(controls.next)
+    const focusPreviousControl = () => moveControl(controls.previous)
+    const leaveRow = () => {
+        moveControl(() => {
+            controls.leave()
+            return false
+        })
+    }
+    const getFirstControl = () => {
+        const key = getFocusedKey()
+        return key === undefined ? undefined : controls.controlsOf(key)[0]
     }
 
     // -- Lit guide --
@@ -837,6 +891,18 @@ export const createTreeState = ({
         isFocused: (key) => hasFocus && getFocusedKey() === key,
         setFocused,
         setHasFocus,
+        hasFocus: () => hasFocus,
+        registerRowControl: controls.register,
+        unregisterRowControl: (key, id) => {
+            notified(controls.unregister(key, id))
+        },
+        enterRow,
+        focusNextControl,
+        focusPreviousControl,
+        leaveRow,
+        getEnteredControl: controls.getEntered,
+        isControlEntered: controls.isEntered,
+        getFirstControl,
         focusRow,
         focusFirst,
         focusLast,
