@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect } from 'react'
 import {
+    type OuTreeActions,
     useOuTree,
     useOuTreeActions,
     useOuTreeRegisterFocusTarget,
@@ -21,12 +22,6 @@ export interface OuTreeKeyboard {
     onBlur: React.FocusEventHandler<HTMLElement>
 }
 
-// The row's controls, until the tree state knows them.
-const ROW_CONTROL = '[tabindex="-1"]:not(:disabled)'
-
-const controlsOf = (row: Element): HTMLElement[] =>
-    Array.from(row.querySelectorAll<HTMLElement>(ROW_CONTROL))
-
 const MOVES = new Set([
     'ArrowDown',
     'ArrowUp',
@@ -36,65 +31,51 @@ const MOVES = new Set([
     'End',
 ])
 
-/**
- * Tab from one of a row's controls focuses the next (or previous) one.
- * Past the last, or before the first, it focuses the container and lets
- * the browser's Tab go on from there: out of the tree, as its controls
- * are not in the tab order.
- */
-const tabFromControl = (
-    event: React.KeyboardEvent<HTMLElement>,
-    row: Element
-) => {
-    const controls = controlsOf(row)
-    const from = event.target as HTMLElement
-    const next = controls[controls.indexOf(from) + (event.shiftKey ? -1 : 1)]
-    if (next) {
-        next.focus()
-        return true
-    }
-    event.currentTarget.focus()
-    return false
-}
+type ControlActions = Pick<
+    OuTreeActions,
+    'focusNextControl' | 'focusPreviousControl' | 'leaveRow'
+>
 
 /**
- * A key pressed inside a row's control: Escape returns to the tree, Tab
+ * A key pressed while a control is entered: Escape leaves the row, Tab
  * moves along the row's controls and then out of the tree, Enter and
- * Space act on the control from the tree, a move key returns focus to
- * the container and is then the tree's. Returns true when the key is
- * done with.
+ * Space act on the control, a move key leaves the row and is then the
+ * tree's. Returns true when the key is done with.
  */
-const keyInsideControl = (event: React.KeyboardEvent<HTMLElement>) => {
+const keyInsideControl = (
+    event: React.KeyboardEvent<HTMLElement>,
+    control: HTMLElement,
+    { focusNextControl, focusPreviousControl, leaveRow }: ControlActions
+) => {
     const container = event.currentTarget
-    const target = event.target as HTMLElement
     if (event.key === 'Escape') {
         event.preventDefault()
-        container.focus()
+        leaveRow()
         return true
     }
-    // A focusable element that is not a row control, such as the roots
-    // retry, was not entered from the tree: Tab leaves it and Enter acts
-    // as usual.
-    const entered = target.matches(ROW_CONTROL)
-    const row = target.closest('[role="treeitem"]')
-    if (event.key === 'Tab' && row && entered) {
-        if (tabFromControl(event, row)) {
+    if (event.key === 'Tab') {
+        const moved = event.shiftKey
+            ? focusPreviousControl()
+            : focusNextControl()
+        if (moved) {
             event.preventDefault()
+        } else {
+            // Past the ends the row is left; the browser's Tab goes on from
+            // the container, out of the tree, as its controls are not in
+            // the tab order.
+            container.focus()
         }
         return true
     }
-    // Acting on an entered control ends the detour: focus is back on the
-    // tree before the control, which may go away, does its work.
-    if ((event.key === 'Enter' || event.key === ' ') && entered) {
+    if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault()
-        container.focus()
-        target.click()
+        control.click()
         return true
     }
     if (!MOVES.has(event.key)) {
         return true
     }
-    container.focus()
+    leaveRow()
     return false
 }
 
@@ -102,19 +83,28 @@ const keyInsideControl = (event: React.KeyboardEvent<HTMLElement>) => {
  * The treeview keys for the container: the arrows, Home and End move the
  * focused row, Right and Left open, close and step between levels, Enter
  * toggles a node and clicks the first control of any other row,
- * Shift+Enter moves DOM focus into the focused row's first control.
- * Inside a row reached that way, Tab moves along its controls and then
- * out of the tree, Enter and Space act on the control and return to the
- * tree, Escape returns to the tree; a move key returns to the tree and
- * moves. Without a focused row, a move key starts at the first visible
- * one.
+ * Shift+Enter enters the focused row's first control. Inside a row
+ * entered that way, Tab moves along its controls and then out of the
+ * tree, Enter and Space act on the control, which keeps focus unless it
+ * goes away, Escape leaves the row; a move key leaves the row and moves.
+ * Without a focused row, a move key starts at the first visible one. DOM
+ * focus follows the state: an entered control focuses itself, and the
+ * container takes focus back when none is entered.
  */
 export const useOuTreeKeyboard = ({
     scrollRef,
     scrollToIndex,
     firstVisibleIndex,
 }: OuTreeKeyboardOptions): OuTreeKeyboard => {
-    const { focusedKey, focusedIndex, getRow, isOpen } = useOuTree()
+    const {
+        focusedKey,
+        focusedIndex,
+        enteredControlId,
+        hasFocus,
+        getRow,
+        isOpen,
+    } = useOuTree()
+    const actions = useOuTreeActions()
     const {
         focusRow,
         focusFirst,
@@ -128,8 +118,11 @@ export const useOuTreeKeyboard = ({
         toggle,
         setHasFocus,
         getFocusedIndex,
+        getEnteredControl,
+        getFirstControl,
+        enterRow,
         store,
-    } = useOuTreeActions()
+    } = actions
     const registerFocusTarget = useOuTreeRegisterFocusTarget()
     const elementId = useOuTreeRowElementId(focusedKey ?? '')
     const activeDescendantId = focusedKey === undefined ? undefined : elementId
@@ -138,6 +131,21 @@ export const useOuTreeKeyboard = ({
         registerFocusTarget(scrollRef.current)
         return () => registerFocusTarget(null)
     }, [registerFocusTarget, scrollRef])
+
+    // While the tree has focus and no control is entered, DOM focus
+    // belongs on the container: the entered control was left, or went
+    // away, which drops focus on the page body without a blur.
+    useEffect(() => {
+        const container = scrollRef.current
+        if (
+            hasFocus &&
+            enteredControlId === undefined &&
+            container &&
+            document.activeElement !== container
+        ) {
+            container.focus()
+        }
+    }, [hasFocus, enteredControlId, scrollRef])
 
     // Focus on the container itself lands on the focused row, scrolled
     // into view, or on the first visible row. A click focuses its row
@@ -175,11 +183,16 @@ export const useOuTreeKeyboard = ({
 
     const onKeyDown = useCallback<React.KeyboardEventHandler<HTMLElement>>(
         (event) => {
-            if (
-                event.target !== event.currentTarget &&
-                keyInsideControl(event)
-            ) {
-                return
+            const entered = getEnteredControl()
+            if (event.target !== event.currentTarget) {
+                // A focusable element that is not a row control, the roots'
+                // retry, keeps the browser's keys.
+                if (
+                    !entered ||
+                    keyInsideControl(event, entered.element, actions)
+                ) {
+                    return
+                }
             }
             const moved = (index: number | undefined) => {
                 event.preventDefault()
@@ -216,20 +229,16 @@ export const useOuTreeKeyboard = ({
                 return focusParent()
             }
             // Enter toggles a node; on any other row its control, the retry,
-            // is its action. Shift+Enter moves into the first control.
+            // is its action. Shift+Enter enters the first control.
             const enter = () => {
-                const element = activeDescendantId
-                    ? document.getElementById(activeDescendantId)
-                    : null
-                const control = element && controlsOf(element)[0]
                 if (event.shiftKey) {
-                    control?.focus()
+                    enterRow()
                 } else if (node) {
                     if (!node.leaf) {
                         toggle(node.id)
                     }
                 } else {
-                    control?.click()
+                    getFirstControl()?.element.click()
                 }
             }
             const moves: Record<string, () => number | undefined> = {
@@ -251,6 +260,7 @@ export const useOuTreeKeyboard = ({
             }
         },
         [
+            actions,
             focusedIndex,
             firstVisibleIndex,
             focusRow,
@@ -267,7 +277,9 @@ export const useOuTreeKeyboard = ({
             focusParent,
             focusChild,
             scrollToIndex,
-            activeDescendantId,
+            getEnteredControl,
+            getFirstControl,
+            enterRow,
         ]
     )
 

@@ -4,14 +4,19 @@ import { useOuTreeActions } from '../tree'
 /**
  * The container's click: focuses the row the click landed in, found by the
  * virtual row's index, and the tree itself, if DOM focus was anywhere else,
- * another row's entered control included. What the click does beyond that
- * is the clicked control's, if any.
+ * another row's entered control included. A click inside the entered
+ * control, Enter's own click among them, keeps it entered. What the click
+ * does beyond that is the clicked control's, if any.
  */
 export const useOuTreeClick = (): React.MouseEventHandler<HTMLElement> => {
-    const { focusRow } = useOuTreeActions()
+    const { focusRow, getEnteredControl } = useOuTreeActions()
     return useCallback(
         (event) => {
-            const positioned = (event.target as Element).closest('[data-index]')
+            const target = event.target as Element
+            if (getEnteredControl()?.element.contains(target)) {
+                return
+            }
+            const positioned = target.closest('[data-index]')
             if (positioned instanceof HTMLElement) {
                 focusRow(Number(positioned.dataset.index))
             }
@@ -20,6 +25,6 @@ export const useOuTreeClick = (): React.MouseEventHandler<HTMLElement> => {
                 container.focus()
             }
         },
-        [focusRow]
+        [focusRow, getEnteredControl]
     )
 }

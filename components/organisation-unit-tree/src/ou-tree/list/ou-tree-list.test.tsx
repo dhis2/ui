@@ -9,7 +9,7 @@ import {
     within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
     createGistResolver,
     createTreeResolver,
@@ -21,6 +21,7 @@ import {
     OuTreeNodeStoreProvider,
     OuTreeProvider,
     useOuTreeActions,
+    useOuTreeRowControl,
 } from '../tree'
 import { OuTreeList } from './ou-tree-list'
 import type { RenderLabel } from './ou-tree-node-row'
@@ -418,7 +419,22 @@ describe('OuTreeList keyboard', () => {
         expect(document.activeElement).toBe(tree())
     })
 
-    it('Enter on an entered control acts on it from the tree, so the tree keeps focus when the control goes', async () => {
+    it('Enter on an entered control acts on it and keeps focus on it while it stays', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+        focusTree()
+        press('Enter', { shiftKey: true })
+        const arrow = arrows()[0]
+        expect(document.activeElement).toBe(arrow)
+
+        // Collapsing keeps the arrow, so focus stays on it.
+        expect(press('Enter')).toBe(false)
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(1))
+        expect(document.activeElement).toBe(arrow)
+        expect(active()).toBe(rowsOfKind('node')[0])
+    })
+
+    it('returns focus to the tree when the entered control goes', async () => {
         renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
         await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
         focusTree()
@@ -426,11 +442,95 @@ describe('OuTreeList keyboard', () => {
         press('Enter', { shiftKey: true })
         expect(document.activeElement).toBe(arrows()[1])
 
+        // Opening puts the loader where the arrow was.
         expect(press('Enter')).toBe(false)
+
+        await waitFor(() => expect(document.activeElement).toBe(tree()))
+        expect(active()).toBe(rowsOfKind('node')[1])
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(5))
+    })
+
+    it("reaches a custom label's controls in DOM order, late ones included, disabled ones skipped", async () => {
+        const onAct = jest.fn()
+        const Control = ({
+            name,
+            disabled,
+            onClick,
+        }: {
+            name: string
+            disabled?: boolean
+            onClick?: () => void
+        }) => {
+            const { controlProps } = useOuTreeRowControl()
+            return (
+                <button {...controlProps} disabled={disabled} onClick={onClick}>
+                    {name}
+                </button>
+            )
+        }
+        // Mounts a render later, first in the DOM.
+        const Late = () => {
+            const [shown, setShown] = useState(false)
+            useEffect(() => setShown(true), [])
+            return shown ? <Control name="late" /> : null
+        }
+        const renderLabel: RenderLabel = ({ node }) => (
+            <span>
+                <Late />
+                {node.displayName}
+                <Control name="off" disabled />
+                <Control name="act" onClick={onAct} />
+            </span>
+        )
+        renderList({ rootIds: ['ou-1'], renderLabel })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(1))
+        await screen.findByRole('button', { name: 'late' })
+        const after = document.createElement('button')
+        document.body.append(after)
+        focusTree()
+        const late = screen.getByRole('button', { name: 'late' })
+        const act = screen.getByRole('button', { name: 'act' })
+
+        press('Enter', { shiftKey: true })
+        expect(document.activeElement).toBe(arrows()[0])
+        await userEvent.tab()
+        expect(document.activeElement).toBe(late)
+        await userEvent.tab()
+        expect(document.activeElement).toBe(act)
+        expect(press('Enter')).toBe(false)
+        expect(onAct).toHaveBeenCalledTimes(1)
+        expect(document.activeElement).toBe(act)
+
+        await userEvent.tab()
+        expect(document.activeElement).toBe(after)
+        after.remove()
+    })
+
+    it('a click on another row while a control is entered focuses that row and the tree', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+        focusTree()
+        press('Enter', { shiftKey: true })
+        expect(document.activeElement).toBe(arrows()[0])
+
+        await userEvent.click(screen.getAllByTestId('t-label')[1])
 
         expect(document.activeElement).toBe(tree())
         expect(active()).toBe(rowsOfKind('node')[1])
-        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(5))
+    })
+
+    it('a click inside the entered control keeps it entered', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+        focusTree()
+        press('Enter', { shiftKey: true })
+        const arrow = arrows()[0]
+        expect(document.activeElement).toBe(arrow)
+
+        await userEvent.click(arrow)
+
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(1))
+        expect(document.activeElement).toBe(arrow)
     })
 
     it('an arrow pressed inside a row returns to the tree and moves', async () => {

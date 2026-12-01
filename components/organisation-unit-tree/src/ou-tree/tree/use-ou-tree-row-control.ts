@@ -2,8 +2,10 @@ import type React from 'react'
 import {
     useCallback,
     useEffect,
+    useLayoutEffect,
     useMemo,
     useRef,
+    useState,
     useSyncExternalStore,
 } from 'react'
 import { useTreeState } from './ou-tree-provider'
@@ -33,22 +35,23 @@ export interface OuTreeRowControl {
 export const useOuTreeRowControl = (): OuTreeRowControl => {
     const tree = useTreeState()
     const rowKey = useOuTreeRowKey()
+    // The element as state, so a ref callback re-attached by a re-render
+    // with the same element changes nothing; registration follows the
+    // element, and only the element.
+    const [element, setElement] = useState<HTMLElement | null>(null)
     const idRef = useRef<number>()
-    const elementRef = useRef<HTMLElement | null>(null)
 
-    const ref = useCallback(
-        (element: HTMLElement | null) => {
-            if (idRef.current !== undefined) {
-                tree.unregisterRowControl(rowKey, idRef.current)
-                idRef.current = undefined
-            }
-            elementRef.current = element
-            if (element) {
-                idRef.current = tree.registerRowControl(rowKey, element)
-            }
-        },
-        [tree, rowKey]
-    )
+    useLayoutEffect(() => {
+        if (!element) {
+            return undefined
+        }
+        const id = tree.registerRowControl(rowKey, element)
+        idRef.current = id
+        return () => {
+            tree.unregisterRowControl(rowKey, id)
+            idRef.current = undefined
+        }
+    }, [tree, rowKey, element])
     const isFocused = useSyncExternalStore(
         tree.subscribe,
         useCallback(
@@ -60,17 +63,17 @@ export const useOuTreeRowControl = (): OuTreeRowControl => {
     )
     useEffect(() => {
         if (isFocused) {
-            elementRef.current?.focus()
+            element?.focus()
         }
-    }, [isFocused])
+    }, [isFocused, element])
 
     const controlProps = useMemo<OuTreeRowControlProps>(
         () => ({
-            ref,
+            ref: setElement,
             tabIndex: -1,
             onMouseDown: (event) => event.preventDefault(),
         }),
-        [ref]
+        []
     )
     return useMemo(
         () => ({ controlProps, isFocused }),
