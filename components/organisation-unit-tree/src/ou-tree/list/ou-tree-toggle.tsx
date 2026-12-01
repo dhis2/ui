@@ -1,5 +1,5 @@
 import i18n from '@dhis2/d2-i18n'
-import { colors } from '@dhis2/ui-constants'
+import { colors, theme } from '@dhis2/ui-constants'
 import cx from 'classnames'
 import React from 'react'
 import { rowControlProps } from './row-control'
@@ -93,9 +93,14 @@ export const OuTreeToggle = ({
                     fill: ${colors.grey900};
                     cursor: pointer;
                 }
-                button:hover,
-                button:focus-visible {
+                button:hover {
                     background: ${colors.grey100};
+                }
+                /* An entered control: a ring of its own inside the row's. */
+                button:focus-visible {
+                    outline: none;
+                    background: ${colors.blue100};
+                    box-shadow: inset 0 0 0 2px ${theme.focus};
                 }
                 .arrow {
                     display: block;

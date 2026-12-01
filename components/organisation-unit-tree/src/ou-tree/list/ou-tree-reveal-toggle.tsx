@@ -1,5 +1,5 @@
 import i18n from '@dhis2/d2-i18n'
-import { colors } from '@dhis2/ui-constants'
+import { colors, theme } from '@dhis2/ui-constants'
 import { IconView16, IconViewOff16 } from '@dhis2/ui-icons'
 import { Tooltip } from '@dhis2-ui/tooltip'
 import React from 'react'
@@ -56,9 +56,13 @@ export const OuTreeRevealToggle = ({
                             background: none;
                             cursor: pointer;
                         }
-                        button:hover,
-                        button:focus-visible {
+                        button:hover {
                             background: ${colors.grey200};
+                        }
+                        button:focus-visible {
+                            outline: none;
+                            background: ${colors.blue100};
+                            box-shadow: inset 0 0 0 2px ${theme.focus};
                         }
                     `}</style>
                 </button>

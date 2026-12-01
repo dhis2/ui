@@ -66,10 +66,14 @@ export const OuTreeRetryNode = ({
                         text-align: start;
                         cursor: pointer;
                     }
-                    button:hover,
-                    button:focus-visible {
+                    button:hover {
                         background: ${colors.red200};
                         box-shadow: inset 0 0 0 1px ${colors.red400};
+                    }
+                    button:focus-visible {
+                        outline: none;
+                        background: ${colors.red200};
+                        box-shadow: inset 0 0 0 2px ${theme.focus};
                     }
                     .icon {
                         width: 24px;

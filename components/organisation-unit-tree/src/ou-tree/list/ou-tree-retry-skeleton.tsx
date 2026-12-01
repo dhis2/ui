@@ -57,10 +57,15 @@ export const OuTreeRetrySkeleton = ({
                         background: ${colors.red100};
                         cursor: pointer;
                     }
-                    button:hover,
-                    button:focus-visible {
+                    button:hover {
                         background: ${colors.red200};
                         border-color: ${colors.red400};
+                    }
+                    button:focus-visible {
+                        outline: none;
+                        background: ${colors.red200};
+                        border-color: ${theme.focus};
+                        box-shadow: inset 0 0 0 1px ${theme.focus};
                     }
                     .icon {
                         display: flex;
