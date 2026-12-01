@@ -9,6 +9,7 @@ import {
     useOuTreeRowElementId,
     useOuTreeRowGuide,
     useOuTreeSearchTerm,
+    OuTreeRowKeyProvider,
 } from '../tree'
 import { OuTreeLabelSlot } from './ou-tree-label-slot'
 import { OuTreeMatchedText } from './ou-tree-matched-text'
@@ -37,10 +38,10 @@ export interface RenderLabelProps {
 /**
  * Renders the label slot of a node row; must be a stable function. While
  * the node's children failed to load, the slot sits inside the row's retry
- * button. A focusable element in the label spreads `rowControlProps` to
- * be one of the row's controls: out of the page's tab order, reached from
- * the row with Shift+Enter and then Tab, acted on with Enter or Space;
- * without it the tree leaves the element alone.
+ * button. A control in the label calls `useOuTreeRowControl` and spreads
+ * its `controlProps` to be one of the row's controls: out of the page's
+ * tab order, reached from the row with Shift+Enter and then Tab, acted on
+ * with Enter or Space; without it the tree leaves the element alone.
  */
 export type RenderLabel = (props: RenderLabelProps) => React.ReactNode
 
@@ -188,70 +189,74 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
     const retryId = `${elementId}-retry`
 
     return (
-        <OuTreeRowContainer
-            depth={row.depth}
-            elementId={elementId}
-            focused={isFocused}
-            rowKind="node"
-            id={row.id}
-            ariaExpanded={node.leaf ? undefined : isOpen}
-            posInSet={row.posInSet}
-            setSize={row.setSize}
-            ariaLabelledBy={labelId}
-            ariaDescribedBy={failed ? retryId : undefined}
-            keyshortcuts={hasControl ? 'Shift+Enter' : undefined}
-            litLevel={litLevel}
-            onGuideHover={onGuideHover}
-            onGuideClick={onGuideClick}
-            onHoverChange={(hovered) =>
-                setHovered(hovered ? row.id : undefined)
-            }
-            dataTest={`${dataTest}-row`}
-        >
-            <NodeBody
-                node={node}
-                isOpen={isOpen}
-                loading={loading}
-                failed={failed}
-                labelId={labelId}
-                retryId={retryId}
-                onRetry={() => open(row.id)}
-                onToggle={onToggle}
-                lit={isGuideAncestor}
-                onToggleHover={(hovered) =>
-                    setHoveredGuide(
-                        hovered ? { key: row.id, level: row.depth } : undefined
-                    )
+        <OuTreeRowKeyProvider rowKey={row.id}>
+            <OuTreeRowContainer
+                depth={row.depth}
+                elementId={elementId}
+                focused={isFocused}
+                rowKind="node"
+                id={row.id}
+                ariaExpanded={node.leaf ? undefined : isOpen}
+                posInSet={row.posInSet}
+                setSize={row.setSize}
+                ariaLabelledBy={labelId}
+                ariaDescribedBy={failed ? retryId : undefined}
+                keyshortcuts={hasControl ? 'Shift+Enter' : undefined}
+                litLevel={litLevel}
+                onGuideHover={onGuideHover}
+                onGuideClick={onGuideClick}
+                onHoverChange={(hovered) =>
+                    setHovered(hovered ? row.id : undefined)
                 }
-                dataTest={dataTest}
+                dataTest={`${dataTest}-row`}
             >
-                {renderLabel ? (
-                    renderLabel({
-                        node,
-                        isOpen,
-                        childrenStatus,
-                        depth: row.depth,
-                        toggle: onToggle,
-                        isResult,
-                        searchTerm,
-                        splitMatches,
-                    })
-                ) : (
-                    <DefaultLabel
-                        node={node}
-                        isResult={isResult}
-                        splitMatches={splitMatches}
-                        dataTest={dataTest}
+                <NodeBody
+                    node={node}
+                    isOpen={isOpen}
+                    loading={loading}
+                    failed={failed}
+                    labelId={labelId}
+                    retryId={retryId}
+                    onRetry={() => open(row.id)}
+                    onToggle={onToggle}
+                    lit={isGuideAncestor}
+                    onToggleHover={(hovered) =>
+                        setHoveredGuide(
+                            hovered
+                                ? { key: row.id, level: row.depth }
+                                : undefined
+                        )
+                    }
+                    dataTest={dataTest}
+                >
+                    {renderLabel ? (
+                        renderLabel({
+                            node,
+                            isOpen,
+                            childrenStatus,
+                            depth: row.depth,
+                            toggle: onToggle,
+                            isResult,
+                            searchTerm,
+                            splitMatches,
+                        })
+                    ) : (
+                        <DefaultLabel
+                            node={node}
+                            isResult={isResult}
+                            splitMatches={splitMatches}
+                            dataTest={dataTest}
+                        />
+                    )}
+                </NodeBody>
+                {showsEye && (
+                    <OuTreeRevealToggle
+                        revealed={isRevealed}
+                        onToggle={() => toggleRevealed(row.id)}
+                        dataTest={`${dataTest}-reveal`}
                     />
                 )}
-            </NodeBody>
-            {showsEye && (
-                <OuTreeRevealToggle
-                    revealed={isRevealed}
-                    onToggle={() => toggleRevealed(row.id)}
-                    dataTest={`${dataTest}-reveal`}
-                />
-            )}
-        </OuTreeRowContainer>
+            </OuTreeRowContainer>
+        </OuTreeRowKeyProvider>
     )
 })

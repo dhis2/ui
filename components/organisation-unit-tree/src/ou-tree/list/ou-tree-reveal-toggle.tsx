@@ -3,7 +3,7 @@ import { colors, theme } from '@dhis2/ui-constants'
 import { IconView16, IconViewOff16 } from '@dhis2/ui-icons'
 import { Tooltip } from '@dhis2-ui/tooltip'
 import React from 'react'
-import { rowControlProps } from './row-control'
+import { useOuTreeRowControl } from '../tree'
 
 export interface OuTreeRevealToggleProps {
     revealed: boolean
@@ -23,15 +23,19 @@ export const OuTreeRevealToggle = ({
     const name = revealed
         ? i18n.t('Hide all children')
         : i18n.t('Show all children')
+    const { controlProps } = useOuTreeRowControl()
     return (
         <Tooltip content={name} placement="right">
             {/* The button itself is the tooltip's reference. */}
             {({ ref, ...tooltip }) => (
                 <button
                     {...tooltip}
-                    ref={ref as React.RefObject<HTMLButtonElement>}
+                    {...controlProps}
+                    ref={(element) => {
+                        ref.current = element as HTMLElement
+                        controlProps.ref(element)
+                    }}
                     type="button"
-                    {...rowControlProps}
                     aria-label={name}
                     data-test={dataTest}
                     onClick={onToggle}

@@ -7,6 +7,7 @@ import {
     useOuTreeRowElementId,
     useOuTreeRowFocused,
     useOuTreeRowGuide,
+    OuTreeRowKeyProvider,
 } from '../tree'
 import { OuTreeRetrySkeleton } from './ou-tree-retry-skeleton'
 import { OuTreeRowContainer } from './ou-tree-row-container'
@@ -34,25 +35,31 @@ export const OuTreeErrorRow = memo(function OuTreeErrorRow({
             ? () => store.retryChildrenPage(row.parentId, row.page)
             : () => retryResultsPage(row.page)
     return (
-        <OuTreeRowContainer
-            depth={row.depth}
-            elementId={elementId}
-            focused={focused}
-            litLevel={litLevel}
-            onGuideHover={onGuideHover}
-            onGuideClick={onGuideClick}
-            ariaLabel={i18n.t('Could not load. Retry')}
-            posInSet={row.kind === 'children-error' ? row.posInSet : undefined}
-            setSize={row.kind === 'children-error' ? row.setSize : undefined}
-            keyshortcuts="Shift+Enter"
-            rowKind={row.kind}
-            dataTest={`${dataTest}-row`}
-        >
-            <OuTreeToggle leaf dataTest={`${dataTest}-toggle-space`} />
-            <OuTreeRetrySkeleton
-                onRetry={onRetry}
-                dataTest={`${dataTest}-retry`}
-            />
-        </OuTreeRowContainer>
+        <OuTreeRowKeyProvider rowKey={key}>
+            <OuTreeRowContainer
+                depth={row.depth}
+                elementId={elementId}
+                focused={focused}
+                litLevel={litLevel}
+                onGuideHover={onGuideHover}
+                onGuideClick={onGuideClick}
+                ariaLabel={i18n.t('Could not load. Retry')}
+                posInSet={
+                    row.kind === 'children-error' ? row.posInSet : undefined
+                }
+                setSize={
+                    row.kind === 'children-error' ? row.setSize : undefined
+                }
+                keyshortcuts="Shift+Enter"
+                rowKind={row.kind}
+                dataTest={`${dataTest}-row`}
+            >
+                <OuTreeToggle leaf dataTest={`${dataTest}-toggle-space`} />
+                <OuTreeRetrySkeleton
+                    onRetry={onRetry}
+                    dataTest={`${dataTest}-retry`}
+                />
+            </OuTreeRowContainer>
+        </OuTreeRowKeyProvider>
     )
 })

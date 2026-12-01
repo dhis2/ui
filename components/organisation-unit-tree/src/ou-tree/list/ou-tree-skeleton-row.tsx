@@ -6,6 +6,7 @@ import {
     useOuTreeRowElementId,
     useOuTreeRowFocused,
     useOuTreeRowGuide,
+    OuTreeRowKeyProvider,
 } from '../tree'
 import { OuTreeRowContainer } from './ou-tree-row-container'
 import { OuTreeSkeleton } from './ou-tree-skeleton'
@@ -30,24 +31,28 @@ export const OuTreeSkeletonRow = memo(function OuTreeSkeletonRow({
     const focused = useOuTreeRowFocused(key)
     const { litLevel, onGuideHover, onGuideClick } = useOuTreeRowGuide(key)
     return (
-        <OuTreeRowContainer
-            depth={row.depth}
-            elementId={elementId}
-            focused={focused}
-            litLevel={litLevel}
-            onGuideHover={onGuideHover}
-            onGuideClick={onGuideClick}
-            ariaLabel={i18n.t('Loading')}
-            ariaBusy
-            posInSet={
-                row.kind === 'children-skeleton' ? row.posInSet : undefined
-            }
-            setSize={row.kind === 'children-skeleton' ? row.setSize : undefined}
-            rowKind={row.kind}
-            dataTest={`${dataTest}-row`}
-        >
-            <OuTreeToggle leaf dataTest={`${dataTest}-toggle-space`} />
-            <OuTreeSkeleton dataTest={`${dataTest}-skeleton`} />
-        </OuTreeRowContainer>
+        <OuTreeRowKeyProvider rowKey={key}>
+            <OuTreeRowContainer
+                depth={row.depth}
+                elementId={elementId}
+                focused={focused}
+                litLevel={litLevel}
+                onGuideHover={onGuideHover}
+                onGuideClick={onGuideClick}
+                ariaLabel={i18n.t('Loading')}
+                ariaBusy
+                posInSet={
+                    row.kind === 'children-skeleton' ? row.posInSet : undefined
+                }
+                setSize={
+                    row.kind === 'children-skeleton' ? row.setSize : undefined
+                }
+                rowKind={row.kind}
+                dataTest={`${dataTest}-row`}
+            >
+                <OuTreeToggle leaf dataTest={`${dataTest}-toggle-space`} />
+                <OuTreeSkeleton dataTest={`${dataTest}-skeleton`} />
+            </OuTreeRowContainer>
+        </OuTreeRowKeyProvider>
     )
 })

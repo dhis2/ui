@@ -3,7 +3,7 @@ import { colors, theme } from '@dhis2/ui-constants'
 import { IconSync16 } from '@dhis2/ui-icons'
 import { Tooltip } from '@dhis2-ui/tooltip'
 import React from 'react'
-import { keepTreeFocus, rowControlProps } from './row-control'
+import { useOuTreeRowControl } from '../tree'
 
 export interface OuTreeRetrySkeletonProps {
     onRetry: () => void
@@ -17,11 +17,17 @@ export interface OuTreeRetrySkeletonProps {
  * did not load, with the sync icon shown on hover and focus. Clicking
  * reloads.
  */
-export const OuTreeRetrySkeleton = ({
-    onRetry,
-    tabbable = false,
-    dataTest,
-}: OuTreeRetrySkeletonProps) => (
+interface RetryButtonProps {
+    buttonProps: {
+        ref?: (element: HTMLElement | null) => void
+        tabIndex: 0 | -1
+        onMouseDown: (event: React.MouseEvent) => void
+    }
+    onRetry: () => void
+    dataTest?: string
+}
+
+const RetryButton = ({ buttonProps, onRetry, dataTest }: RetryButtonProps) => (
     <Tooltip
         content={i18n.t('Could not load. Click to retry')}
         placement="right"
@@ -30,11 +36,12 @@ export const OuTreeRetrySkeleton = ({
         {({ ref, ...tooltip }) => (
             <button
                 {...tooltip}
-                ref={ref as React.RefObject<HTMLButtonElement>}
+                {...buttonProps}
+                ref={(element) => {
+                    ref.current = element as HTMLElement
+                    buttonProps.ref?.(element)
+                }}
                 type="button"
-                {...(tabbable
-                    ? { tabIndex: 0, onMouseDown: keepTreeFocus }
-                    : rowControlProps)}
                 aria-label={i18n.t('Retry')}
                 data-test={dataTest}
                 onClick={onRetry}
@@ -84,3 +91,29 @@ export const OuTreeRetrySkeleton = ({
         )}
     </Tooltip>
 )
+
+/** The retry as one of the row's controls, reached from the row. */
+const RowRetryButton = (props: Omit<RetryButtonProps, 'buttonProps'>) => {
+    const { controlProps } = useOuTreeRowControl()
+    return <RetryButton {...props} buttonProps={controlProps} />
+}
+
+const tabbableProps = {
+    tabIndex: 0 as const,
+    onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
+}
+
+export const OuTreeRetrySkeleton = ({
+    onRetry,
+    tabbable = false,
+    dataTest,
+}: OuTreeRetrySkeletonProps) =>
+    tabbable ? (
+        <RetryButton
+            buttonProps={tabbableProps}
+            onRetry={onRetry}
+            dataTest={dataTest}
+        />
+    ) : (
+        <RowRetryButton onRetry={onRetry} dataTest={dataTest} />
+    )

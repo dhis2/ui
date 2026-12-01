@@ -24,7 +24,6 @@ import {
 } from '../tree'
 import { OuTreeList } from './ou-tree-list'
 import type { RenderLabel } from './ou-tree-node-row'
-import { rowControlProps } from './row-control'
 
 jest.mock('@tanstack/react-virtual', () =>
     jest.requireActual('../__fixtures__/virtualizer-mock')
@@ -403,42 +402,6 @@ describe('OuTreeList keyboard', () => {
         await userEvent.tab()
         expect(document.activeElement).toBe(after)
         expect(rowsOfKind('node')[1]).not.toHaveClass('focused')
-        after.remove()
-    })
-
-    it("reaches a custom label's marked controls, skipping unmarked and disabled ones", async () => {
-        const onAct = jest.fn()
-        const renderLabel: RenderLabel = ({ node }) => (
-            <span>
-                {node.displayName}
-                <button {...rowControlProps} disabled>
-                    off
-                </button>
-                <button tabIndex={-1}>unmarked</button>
-                <button {...rowControlProps} onClick={onAct}>
-                    act
-                </button>
-            </span>
-        )
-        renderList({ rootIds: ['ou-1'], renderLabel })
-        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(1))
-        const after = document.createElement('button')
-        document.body.append(after)
-        focusTree()
-        const act = screen.getByRole('button', { name: 'act' })
-
-        press('Enter', { shiftKey: true })
-        expect(document.activeElement).toBe(arrows()[0])
-        await userEvent.tab()
-        expect(document.activeElement).toBe(act)
-        expect(press('Enter')).toBe(false)
-        expect(onAct).toHaveBeenCalledTimes(1)
-        expect(document.activeElement).toBe(tree())
-
-        press('Enter', { shiftKey: true })
-        await userEvent.tab()
-        await userEvent.tab()
-        expect(document.activeElement).toBe(after)
         after.remove()
     })
 

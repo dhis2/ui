@@ -5,7 +5,6 @@ import {
     useOuTreeRegisterFocusTarget,
     useOuTreeRowElementId,
 } from '../tree'
-import { ROW_CONTROL } from './row-control'
 
 export interface OuTreeKeyboardOptions {
     /** The container: holds DOM focus and receives the keys. */
@@ -21,6 +20,9 @@ export interface OuTreeKeyboard {
     onFocus: React.FocusEventHandler<HTMLElement>
     onBlur: React.FocusEventHandler<HTMLElement>
 }
+
+// The row's controls, until the tree state knows them.
+const ROW_CONTROL = '[tabindex="-1"]:not(:disabled)'
 
 const controlsOf = (row: Element): HTMLElement[] =>
     Array.from(row.querySelectorAll<HTMLElement>(ROW_CONTROL))

@@ -81,4 +81,3 @@ export {
     OuTreeSearchInput,
     type OuTreeSearchInputProps,
 } from './ou-tree-search-input'
-export { keepTreeFocus, rowControlProps } from './row-control'
