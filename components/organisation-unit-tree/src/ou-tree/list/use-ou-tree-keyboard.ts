@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 import {
     type OuTreeActions,
     useOuTree,
@@ -20,6 +20,9 @@ export interface OuTreeKeyboard {
     onKeyDown: React.KeyboardEventHandler<HTMLElement>
     onFocus: React.FocusEventHandler<HTMLElement>
     onBlur: React.FocusEventHandler<HTMLElement>
+    /** Focus that a pointer brings is not the keyboard's: no ring. */
+    onPointerDown: React.PointerEventHandler<HTMLElement>
+    onPointerUp: React.PointerEventHandler<HTMLElement>
 }
 
 const MOVES = new Set([
@@ -121,6 +124,7 @@ export const useOuTreeKeyboard = ({
         close,
         toggle,
         setHasFocus,
+        setFocusVisible,
         getFocusedIndex,
         getEnteredControl,
         getFirstControl,
@@ -152,6 +156,21 @@ export const useOuTreeKeyboard = ({
         }
     }, [hasFocus, enteredControlId, scrollRef])
 
+    // Whether a pointer is down in the tree: focus arriving then is the
+    // pointer's, as a button's :focus-visible would say, and shows no ring.
+    const pointerDown = useRef(false)
+    const onPointerDown = useCallback<
+        React.PointerEventHandler<HTMLElement>
+    >(() => {
+        pointerDown.current = true
+        setFocusVisible(false)
+    }, [setFocusVisible])
+    const onPointerUp = useCallback<
+        React.PointerEventHandler<HTMLElement>
+    >(() => {
+        pointerDown.current = false
+    }, [])
+
     // Focus on the container itself lands on the focused row, scrolled
     // into view, or on the first visible row. A click focuses its row
     // before the container, so the row is read live.
@@ -161,6 +180,7 @@ export const useOuTreeKeyboard = ({
             if (event.target !== event.currentTarget) {
                 return
             }
+            setFocusVisible(!pointerDown.current)
             const index = getFocusedIndex()
             if (index === undefined) {
                 focusRow(firstVisibleIndex ?? 0)
@@ -170,6 +190,7 @@ export const useOuTreeKeyboard = ({
         },
         [
             setHasFocus,
+            setFocusVisible,
             getFocusedIndex,
             focusRow,
             firstVisibleIndex,
@@ -188,6 +209,7 @@ export const useOuTreeKeyboard = ({
 
     const onKeyDown = useCallback<React.KeyboardEventHandler<HTMLElement>>(
         (event) => {
+            setFocusVisible(true)
             const entered = getEnteredControl()
             if (event.target !== event.currentTarget) {
                 // A focusable element that is not a row control, the roots'
@@ -282,11 +304,19 @@ export const useOuTreeKeyboard = ({
             focusParent,
             focusChild,
             scrollToIndex,
+            setFocusVisible,
             getEnteredControl,
             getFirstControl,
             enterRow,
         ]
     )
 
-    return { activeDescendantId, onKeyDown, onFocus, onBlur }
+    return {
+        activeDescendantId,
+        onKeyDown,
+        onFocus,
+        onBlur,
+        onPointerDown,
+        onPointerUp,
+    }
 }

@@ -7,7 +7,7 @@ export interface OuTreeRowContainerProps {
     depth: number
     /** The element id `aria-activedescendant` names. */
     elementId?: string
-    /** Shows the focus ring: the focused row while the tree has focus. */
+    /** Shows the focus ring: the focused row while the tree has keyboard focus. */
     focused?: boolean
     ariaExpanded?: boolean
     ariaLabel?: string

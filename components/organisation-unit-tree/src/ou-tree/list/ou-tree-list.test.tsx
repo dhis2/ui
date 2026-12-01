@@ -556,7 +556,8 @@ describe('OuTreeList keyboard', () => {
 
         expect(document.activeElement).toBe(tree())
         expect(active()).toBe(rowsOfKind('node')[2])
-        expect(rowsOfKind('node')[2]).toHaveClass('focused')
+        // The pointer's focus shows no ring.
+        expect(rowsOfKind('node')[2]).not.toHaveClass('focused')
         expect(rowsOfKind('node')).toHaveLength(3)
     })
 
@@ -598,6 +599,27 @@ describe('OuTreeList keyboard', () => {
 
         expect(document.activeElement).toBe(tree())
         expect(active()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('shows the focus ring after a key, not after a click, as a button does', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+
+        await userEvent.click(screen.getAllByTestId('t-label')[1])
+        expect(document.activeElement).toBe(tree())
+        expect(active()).toBe(rowsOfKind('node')[1])
+        expect(rowsOfKind('node')[1]).not.toHaveClass('focused')
+
+        press('ArrowDown')
+        expect(rowsOfKind('node')[2]).toHaveClass('focused')
+
+        await userEvent.click(arrows()[0])
+        expect(rowsOfKind('node')[0]).not.toHaveClass('focused')
+
+        // Focus arriving without a pointer, as by Tab, shows the ring.
+        act(() => tree().blur())
+        focusTree()
+        expect(rowsOfKind('node')[0]).toHaveClass('focused')
     })
 
     it('does not trap Tab on a control that is in the tab order, such as the roots retry', async () => {

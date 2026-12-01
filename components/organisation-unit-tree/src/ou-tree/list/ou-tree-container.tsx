@@ -13,6 +13,8 @@ export interface OuTreeContainerProps {
     onClick?: React.MouseEventHandler<HTMLDivElement>
     onFocus?: React.FocusEventHandler<HTMLDivElement>
     onBlur?: React.FocusEventHandler<HTMLDivElement>
+    onPointerDown?: React.PointerEventHandler<HTMLDivElement>
+    onPointerUp?: React.PointerEventHandler<HTMLDivElement>
     className?: string
     dataTest?: string
     children?: React.ReactNode
@@ -34,6 +36,8 @@ export const OuTreeContainer = forwardRef<HTMLDivElement, OuTreeContainerProps>(
             onClick,
             onFocus,
             onBlur,
+            onPointerDown,
+            onPointerUp,
             className,
             dataTest,
             children,
@@ -52,6 +56,8 @@ export const OuTreeContainer = forwardRef<HTMLDivElement, OuTreeContainerProps>(
                 onClick={onClick}
                 onFocus={onFocus}
                 onBlur={onBlur}
+                onPointerDown={onPointerDown}
+                onPointerUp={onPointerUp}
                 data-test={dataTest}
                 className={cx('container', className)}
             >

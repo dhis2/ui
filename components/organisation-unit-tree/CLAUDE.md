@@ -167,7 +167,10 @@ in other packages.
   with its last index as the fallback when the key is gone;
   `useOuTreeNode` exposes `isFocused`, `useOuTreeRowFocused(key)` serves
   the other rows, and `useOuTreeRowElementId(key)` gives a row its element
-  id from the provider's `treeId`. The treeview moves (`focusNext`,
+  id from the provider's `treeId`. `isFocused` is the ring, and the ring
+  is the keyboard's, as on a button: the glue sets `focusVisible` true on
+  a key and false on a pointer (the container's pointer-down, and the
+  click hook after it focuses), so a click focuses its row with no ring. The treeview moves (`focusNext`,
   `focusPrevious`, `focusFirst`, `focusLast`, `focusParent`, `focusChild`)
   return the new index so the glue can scroll to it. `useOuTreeKeyboard`
   maps the keys: Up, Down, Home and End move; Right opens or steps into;

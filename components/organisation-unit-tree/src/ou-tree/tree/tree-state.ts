@@ -125,13 +125,15 @@ export interface TreeState extends Subscribable {
     getFocusedIndex(): number | undefined
     /** The key of the focused row. */
     getFocusedKey(): string | undefined
-    /** Whether the row is focused and the tree has DOM focus. */
+    /** Whether the row is focused and the tree has keyboard focus: the row shows the ring. */
     isFocused(key: string): boolean
     /** Focuses a row by key; a row in the list is focused by index, `focusRow`. */
     setFocused(key: string): void
     /** Whether the tree's container has DOM focus; set by the glue. */
     setHasFocus(hasFocus: boolean): void
     hasFocus(): boolean
+    /** Whether focus is the keyboard's, as `:focus-visible` says for a button: set by the glue from the keys and the pointer. */
+    setFocusVisible(visible: boolean): void
     /**
      * Inner focus: the focused row's controls, registered by the elements
      * as they mount, and the entered one, which holds DOM focus inside the
@@ -244,6 +246,7 @@ export const createTreeState = ({
     let focusedKey: string | undefined
     let focusedIndex: number | undefined
     let hasFocus = false
+    let focusVisible = true
     let hoveredGuide: Guide | undefined
     const controls = createRowControls()
     let debounce: ReturnType<typeof setTimeout> | undefined
@@ -657,6 +660,14 @@ export const createTreeState = ({
         }
     }
 
+    const setFocusVisible = (value: boolean) => {
+        if (value === focusVisible) {
+            return
+        }
+        focusVisible = value
+        notify()
+    }
+
     // Losing the tree's focus ends inner focus too; it is entered afresh.
     const setHasFocus = (value: boolean) => {
         if (value === hasFocus) {
@@ -742,7 +753,7 @@ export const createTreeState = ({
     }
     const focusedParentGuide = (): Guide | undefined => {
         const index = getFocusedIndex()
-        if (!hasFocus || index === undefined) {
+        if (!hasFocus || !focusVisible || index === undefined) {
             return undefined
         }
         const { rows } = flat()
@@ -889,10 +900,11 @@ export const createTreeState = ({
         isRevealed: (id) => search?.revealedIds.has(id) ?? false,
         getFocusedIndex,
         getFocusedKey,
-        isFocused: (key) => hasFocus && getFocusedKey() === key,
+        isFocused: (key) => hasFocus && focusVisible && getFocusedKey() === key,
         setFocused,
         setHasFocus,
         hasFocus: () => hasFocus,
+        setFocusVisible,
         registerRowControl: controls.register,
         unregisterRowControl: (key, id) => {
             notified(controls.unregister(key, id))
