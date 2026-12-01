@@ -21,6 +21,8 @@ export interface RowControls {
     isEntered(id: number): boolean
     /** Enters the row's first control; false, and nothing entered, when it has none. */
     enter(rowKey: string): boolean
+    /** Enters this control; true when that changed something. */
+    enterControl(rowKey: string, id: number): boolean
     /** The next control of the entered one's row; false, and nothing entered, past the end. */
     next(): boolean
     /** The previous control of the entered one's row; false, and nothing entered, before the start. */
@@ -93,6 +95,13 @@ export const createRowControls = (): RowControls => {
             const [first] = controlsOf(rowKey)
             entered = first && { rowKey, id: first.id }
             return first !== undefined
+        },
+        enterControl: (rowKey, id) => {
+            if (!rows.get(rowKey)?.has(id) || entered?.id === id) {
+                return false
+            }
+            entered = { rowKey, id }
+            return true
         },
         next: () => step(1),
         previous: () => step(-1),

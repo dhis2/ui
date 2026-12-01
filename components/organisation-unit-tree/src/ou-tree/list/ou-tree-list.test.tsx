@@ -610,10 +610,46 @@ describe('OuTreeList keyboard', () => {
         const retry = await screen.findByTestId('t-retry')
         act(() => retry.focus())
 
+        // Focus arrived from outside the tree and stays where it landed.
+        expect(document.activeElement).toBe(retry)
         expect(fireEvent.keyDown(retry, { key: 'Tab' })).toBe(true)
         expect(fireEvent.keyDown(retry, { key: 'Tab', shiftKey: true })).toBe(
             true
         )
+    })
+
+    it('leaves the row when the tree loses focus, so Shift+Enter enters it again on return', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+        const outside = document.createElement('button')
+        document.body.append(outside)
+        focusTree()
+        press('Enter', { shiftKey: true })
+        const arrow = arrows()[0]
+        expect(document.activeElement).toBe(arrow)
+
+        act(() => outside.focus())
+        expect(captured.actions?.getEnteredControl()).toBeUndefined()
+
+        focusTree()
+        expect(document.activeElement).toBe(tree())
+        press('Enter', { shiftKey: true })
+        expect(document.activeElement).toBe(arrow)
+        outside.remove()
+    })
+
+    it('focus arriving on a control from outside the keys enters it', async () => {
+        renderList({ rootIds: ['ou-1'], initiallyOpen: ['ou-1'] })
+        await waitFor(() => expect(rowsOfKind('node')).toHaveLength(3))
+        const arrow = arrows()[1]
+
+        act(() => arrow.focus())
+
+        expect(document.activeElement).toBe(arrow)
+        expect(active()).toBe(rowsOfKind('node')[1])
+        expect(captured.actions?.getEnteredControl()?.element).toBe(arrow)
+        press('Escape')
+        expect(document.activeElement).toBe(tree())
     })
 
     it('Down with the tree focused but no active row starts at the first visible row', async () => {

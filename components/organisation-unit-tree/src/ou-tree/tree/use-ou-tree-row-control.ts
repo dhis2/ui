@@ -15,6 +15,7 @@ export interface OuTreeRowControlProps {
     ref: (element: HTMLElement | null) => void
     tabIndex: -1
     onMouseDown: (event: React.MouseEvent) => void
+    onFocus: () => void
 }
 
 export interface OuTreeRowControl {
@@ -28,8 +29,9 @@ export interface OuTreeRowControl {
  * Makes an element one of its row's controls: out of the page's tab
  * order, reached from the row with Shift+Enter and then Tab, acted on
  * with Enter or Space. The element registers with its row as it mounts
- * and focuses itself when the tree enters it; the mouse does not focus
- * it, so a click leaves DOM focus on the tree. The built-in controls use
+ * and focuses itself when the tree enters it, and enters itself when
+ * focus arrives on it some other way; the mouse does not focus it, so a
+ * click leaves DOM focus on the tree. The built-in controls use
  * it, and so does a control rendered in a custom label.
  */
 export const useOuTreeRowControl = (): OuTreeRowControl => {
@@ -67,13 +69,22 @@ export const useOuTreeRowControl = (): OuTreeRowControl => {
         }
     }, [isFocused, element])
 
+    // Focus that arrives from outside the keys, restored by the browser or
+    // given by a script, enters the control; the control's own focus
+    // effect arrives here already entered.
+    const onFocus = useCallback(() => {
+        if (idRef.current !== undefined) {
+            tree.enterControl(rowKey, idRef.current)
+        }
+    }, [tree, rowKey])
     const controlProps = useMemo<OuTreeRowControlProps>(
         () => ({
             ref: setElement,
             tabIndex: -1,
             onMouseDown: (event) => event.preventDefault(),
+            onFocus,
         }),
-        []
+        [onFocus]
     )
     return useMemo(
         () => ({ controlProps, isFocused }),

@@ -37,10 +37,11 @@ type ControlActions = Pick<
 >
 
 /**
- * A key pressed while a control is entered: Escape leaves the row, Tab
- * moves along the row's controls and then out of the tree, Enter and
- * Space act on the control, a move key leaves the row and is then the
- * tree's. Returns true when the key is done with.
+ * A key pressed while a control is entered: Escape leaves the row and
+ * focuses the container, Tab moves along the row's controls and then
+ * out of the tree, Enter and Space act on the control, a move key leaves
+ * the row and is then the tree's. Returns true when the key is done
+ * with.
  */
 const keyInsideControl = (
     event: React.KeyboardEvent<HTMLElement>,
@@ -51,6 +52,7 @@ const keyInsideControl = (
     if (event.key === 'Escape') {
         event.preventDefault()
         leaveRow()
+        container.focus()
         return true
     }
     if (event.key === 'Tab') {
@@ -76,6 +78,7 @@ const keyInsideControl = (
         return true
     }
     leaveRow()
+    container.focus()
     return false
 }
 
@@ -88,8 +91,9 @@ const keyInsideControl = (
  * tree, Enter and Space act on the control, which keeps focus unless it
  * goes away, Escape leaves the row; a move key leaves the row and moves.
  * Without a focused row, a move key starts at the first visible one. DOM
- * focus follows the state: an entered control focuses itself, and the
- * container takes focus back when none is entered.
+ * focus follows the state: an entered control focuses itself, a key that
+ * leaves the row focuses the container, and the container takes focus
+ * back when the entered control went away.
  */
 export const useOuTreeKeyboard = ({
     scrollRef,
@@ -132,16 +136,17 @@ export const useOuTreeKeyboard = ({
         return () => registerFocusTarget(null)
     }, [registerFocusTarget, scrollRef])
 
-    // While the tree has focus and no control is entered, DOM focus
-    // belongs on the container: the entered control was left, or went
-    // away, which drops focus on the page body without a blur.
+    // An entered control that goes away drops focus on the page body
+    // without a blur: the tree still has focus and nothing is entered, so
+    // the container takes focus back. Focus that is inside the container,
+    // on a tabbable retry or a control entered from outside, stays.
     useEffect(() => {
         const container = scrollRef.current
         if (
             hasFocus &&
             enteredControlId === undefined &&
             container &&
-            document.activeElement !== container
+            !container.contains(document.activeElement)
         ) {
             container.focus()
         }

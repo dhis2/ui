@@ -145,6 +145,8 @@ export interface TreeState extends Subscribable {
     unregisterRowControl(rowKey: string, id: number): void
     /** Enters the focused row's first control; false when it has none. */
     enterRow(): boolean
+    /** Enters this control and focuses its row: DOM focus arrived on it from outside the keys. */
+    enterControl(rowKey: string, id: number): void
     /** Enters the next (previous) control; false, and none entered, past the end. */
     focusNextControl(): boolean
     focusPreviousControl(): boolean
@@ -668,11 +670,15 @@ export const createTreeState = ({
         }
     }
 
+    // Losing the tree's focus ends inner focus too; it is entered afresh.
     const setHasFocus = (value: boolean) => {
         if (value === hasFocus) {
             return
         }
         hasFocus = value
+        if (!value) {
+            controls.leave()
+        }
         notify()
     }
 
@@ -702,6 +708,16 @@ export const createTreeState = ({
             controls.leave()
             return false
         })
+    }
+    const enterControl = (key: string, id: number) => {
+        const index = flat().indexByKey.get(key)
+        if (index === undefined) {
+            return
+        }
+        if (getFocusedKey() !== key) {
+            focusRow(index)
+        }
+        notified(controls.enterControl(key, id))
     }
     const getFirstControl = () => {
         const key = getFocusedKey()
@@ -897,6 +913,7 @@ export const createTreeState = ({
             notified(controls.unregister(key, id))
         },
         enterRow,
+        enterControl,
         focusNextControl,
         focusPreviousControl,
         leaveRow,

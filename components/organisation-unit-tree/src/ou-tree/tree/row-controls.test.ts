@@ -89,3 +89,24 @@ describe('createRowControls', () => {
         expect(controls.isEntered(first)).toBe(false)
     })
 })
+
+describe('createRowControls enterControl', () => {
+    afterEach(() => {
+        document.body.innerHTML = ''
+    })
+
+    it('enters a registered control, once', () => {
+        const { buttons } = row('first', 'second')
+        const controls = createRowControls()
+        const first = controls.register('r', buttons[0])
+        const second = controls.register('r', buttons[1])
+
+        expect(controls.enterControl('r', second)).toBe(true)
+        expect(controls.getEntered()?.element).toBe(buttons[1])
+        expect(controls.enterControl('r', second)).toBe(false)
+        expect(controls.enterControl('r', first)).toBe(true)
+        expect(controls.enterControl('other', first)).toBe(false)
+        expect(controls.enterControl('r', 99)).toBe(false)
+        expect(controls.getEntered()?.element).toBe(buttons[0])
+    })
+})

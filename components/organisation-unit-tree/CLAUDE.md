@@ -149,8 +149,8 @@ in other packages.
   box of its own that names the row (`aria-labelledby`), so no control's
   name gets into the row's. A failed node's retry button is named by what
   it does, "Could not load children. Retry", and describes its row
-  (`aria-describedby`). Those controls share `keepTreeFocus` on mouse
-  down, so a click leaves DOM focus on the tree.
+  (`aria-describedby`). Those controls take `useOuTreeRowControl`'s
+  mouse-down guard, so a click leaves DOM focus on the tree.
   `OuTreeSearchInput` is glue (an `InputField` over `useOuTreeSearch`,
   with `role="searchbox"`), not part of `OuTree`; an app with its own
   input uses the hook. In Storybook the pieces are the
@@ -182,15 +182,17 @@ in other packages.
   `controlProps` (`tabIndex=-1`, the mouse-down guard, a ref): the arrow,
   the eye, the retry buttons, and whatever a custom label renders that
   way. The hook registers the element with its row (the rows provide
-  their key through `OuTreeRowKeyProvider`) and unregisters on unmount;
+  their key through `OuTreeRowKeyProvider`), unregisters on unmount, and
+  enters the control when focus arrives on it from outside the keys;
   the registry reads a row's controls in DOM order when a move asks,
   disabled ones left out, since controls mount late (the eye, the arrow
   after the loader). DOM focus follows the state: an entered control
-  focuses itself in an effect, and the container takes focus back in an
-  effect when none is entered, which also catches a control that went
-  away (the arrow behind the loader). The one synchronous focus is Tab
-  past the ends: the container is focused and the browser's Tab goes on
-  from it, out of the tree. The roots' retry is tabbable and not a row
+  focuses itself in an effect, a key that leaves the row (Escape, a
+  move, Tab past the ends, where the browser's Tab then goes on from the
+  container, out of the tree) focuses the container at once, and the
+  container takes focus back in an effect when the entered control went
+  away (the arrow behind the loader), which drops focus on the page body
+  without a blur. Losing the tree's focus ends inner focus. The roots' retry is tabbable and not a row
   control, so Tab and Enter on it are the browser's. Space on a row is
   reserved for
   selection. Every row is a `treeitem`: skeleton rows busy
