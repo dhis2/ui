@@ -20,7 +20,7 @@ describe('OuTreeRevealToggle', () => {
         const button = screen.getByRole('button', { name: 'Show all children' })
 
         expect(button).toBe(screen.getByTestId('t-reveal'))
-        expect(button).not.toHaveAttribute('data-hover-only')
+        expect(button).toHaveAttribute('data-hover-only')
         expect(button.parentElement).not.toHaveAttribute('tabindex')
         expect(button).toHaveAttribute('tabindex', '-1')
         await userEvent.click(button)

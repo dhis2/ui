@@ -133,14 +133,13 @@ in other packages.
   the eye are buttons that are the tooltip's reference:
   `OuTreeRetrySkeleton` is itself the bar, `OuTreeRetryNode` is a failed
   node's row body around the label slot, and `OuTreeRevealToggle` sits
-  after the label of an open node with matching children while the
-  pointer is over its row or the row is focused. Hover is tree state:
-  `OuTreeRowContainer` reports pointer enter and leave through
-  `onHoverChange`, the node row calls `setHovered`, and `useOuTreeNode`
-  exposes `isHovered`. The row container and the toggle report through
-  `useHoverReport`, which also reports the leave an unmount owes: an
-  element removed under the pointer, the arrow behind the loader or a
-  row scrolled out, fires no pointerleave. A row takes no click of its
+  after the label of an open node with matching children, marked
+  `data-hover-only`, which the row container shows in CSS while the row
+  is hovered or focused; row hover is not state. The guide segments and
+  the toggle report their hover through `useHoverReport`, which also
+  reports the leave an unmount owes: an element removed under the
+  pointer, the arrow behind the loader or a row scrolled out, fires no
+  pointerleave. A row takes no click of its
   own: the container does (`useOuTreeClick`), focusing the row the click
   landed in and then the tree, from an entered control too; a row's
   actions are its controls. The arrow (`OuTreeToggle`) is a button like

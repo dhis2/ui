@@ -227,12 +227,12 @@ describe('OuTreeList in search mode', () => {
 
         // Central Province's eye: both districts, Kabwe's still as the
         // matching branch.
-        await userEvent.hover(screen.getAllByTestId('t-row')[1])
-        await userEvent.click(screen.getByTestId('t-reveal'))
+        await userEvent.click(
+            within(screen.getAllByTestId('t-row')[1]).getByTestId('t-reveal')
+        )
         await waitFor(() =>
             expect(screen.getAllByTestId('t-toggle')).toHaveLength(4)
         )
-        // The first row keeps its eye: a click on the eye focused it.
         expect(names()).toEqual([
             'Zambia',
             'Central Province',
@@ -243,7 +243,6 @@ describe('OuTreeList in search mode', () => {
 
         // Kabwe District's eye: both its children.
         const kabwe = screen.getAllByTestId('t-row')[2]
-        await userEvent.hover(kabwe)
         await userEvent.click(within(kabwe).getByTestId('t-reveal'))
         await waitFor(() => expect(names()).toHaveLength(6))
         expect(names().slice(2, 5)).toEqual([
@@ -384,7 +383,7 @@ describe('OuTreeList keyboard', () => {
         press('ArrowDown')
         expect(active()).toBe(rowsOfKind('node')[1])
         const arrow = arrows()[1]
-        const eye = screen.getByTestId('t-reveal')
+        const eye = within(rowsOfKind('node')[1]).getByTestId('t-reveal')
 
         press('Enter', { shiftKey: true })
         expect(document.activeElement).toBe(arrow)

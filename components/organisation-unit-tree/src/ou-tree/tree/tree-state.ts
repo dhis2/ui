@@ -117,10 +117,6 @@ export interface TreeState extends Subscribable {
     retryResultsPage(page: number): void
     isResult(id: string): boolean
     isRevealed(id: string): boolean
-    /** Whether the pointer is over the node's row. */
-    isHovered(id: string): boolean
-    /** Marks the row the pointer is over, or none. */
-    setHovered(id: string | undefined): void
     /**
      * The focused row: the one `aria-activedescendant` names while the
      * tree has focus. Kept by row key, with its last index as the fallback
@@ -245,7 +241,6 @@ export const createTreeState = ({
     let rootNodes: StoredNode[] = []
     let search: SearchState | undefined
     let searchInput = ''
-    let hoveredId: string | undefined
     let focusedKey: string | undefined
     let focusedIndex: number | undefined
     let hasFocus = false
@@ -564,7 +559,7 @@ export const createTreeState = ({
         return searchStatus
     }
 
-    // -- Reveal and hover --
+    // -- Reveal --
 
     const toggleRevealed = (id: string) => {
         if (!search?.pruned.placed.has(id)) {
@@ -578,14 +573,6 @@ export const createTreeState = ({
             search.revealedIds.add(id)
             open(id)
         }
-    }
-
-    const setHovered = (id: string | undefined) => {
-        if (id === hoveredId) {
-            return
-        }
-        hoveredId = id
-        notify()
     }
 
     // -- Focus --
@@ -900,8 +887,6 @@ export const createTreeState = ({
         retryResultsPage,
         isResult: (id) => search?.resultIds.has(id) ?? false,
         isRevealed: (id) => search?.revealedIds.has(id) ?? false,
-        isHovered: (id) => id === hoveredId,
-        setHovered,
         getFocusedIndex,
         getFocusedKey,
         isFocused: (key) => hasFocus && getFocusedKey() === key,

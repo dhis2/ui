@@ -341,12 +341,10 @@ describe('OuTreeNodeRow', () => {
 })
 
 describe('OuTreeNodeRow in search mode', () => {
-    it('shows an open pruned result with its arrow, the match, the result background and, hovered, the eye', async () => {
+    it('shows an open pruned result with its arrow, the match, the result background and the eye', async () => {
         // Kabwe District: a result with a matching child, the health centre.
         setupSearch({ id: 'ou-3', term: 'Kabwe' })
         const row = await ready()
-        expect(screen.queryByTestId('t-reveal')).toBeNull()
-        await userEvent.hover(row)
 
         expect(row).toHaveAttribute('aria-expanded', 'true')
         expect(screen.getByTestId('t-toggle')).toBeInTheDocument()
@@ -359,14 +357,15 @@ describe('OuTreeNodeRow in search mode', () => {
         expect(screen.getByTestId('t-reveal')).toBe(
             screen.getByRole('button', { name: 'Show all children' })
         )
-        await userEvent.unhover(row)
-        expect(screen.queryByTestId('t-reveal')).toBeNull()
+        // Shown by the row's hover or focus, in CSS.
+        expect(screen.getByTestId('t-reveal')).toHaveAttribute(
+            'data-hover-only'
+        )
     })
 
-    it('shows a pruned ancestor plain and open, with the eye when hovered', async () => {
+    it('shows a pruned ancestor plain and open, with the eye', async () => {
         setupSearch({ id: 'ou-2', term: 'Kabwe' })
         const row = await ready()
-        await userEvent.hover(row)
 
         expect(row).toHaveAttribute('aria-expanded', 'true')
         expect(screen.getByTestId('t-label')).not.toHaveClass('result')
@@ -376,8 +375,7 @@ describe('OuTreeNodeRow in search mode', () => {
 
     it('does not toggle from the eye', async () => {
         const ref = setupSearch({ id: 'ou-2', term: 'Kabwe' })
-        const row = await ready()
-        await userEvent.hover(row)
+        await ready()
 
         await userEvent.click(screen.getByTestId('t-reveal'))
 
@@ -385,26 +383,26 @@ describe('OuTreeNodeRow in search mode', () => {
         expect(ref.tree.isRevealed('ou-2')).toBe(true)
     })
 
-    it('shows the eye while the row is focused, without hover', async () => {
+    it('keeps the eye in the row whether or not the row is focused', async () => {
         const ref = setupSearch({ id: 'ou-2', term: 'Kabwe' })
         const row = await ready()
-        expect(screen.queryByTestId('t-reveal')).toBeNull()
+        expect(screen.getByTestId('t-reveal')).toBeInTheDocument()
 
         act(() => {
             ref.tree.setFocused('ou-2')
             ref.tree.setHasFocus(true)
         })
+        expect(row).toHaveClass('focused')
         expect(screen.getByTestId('t-reveal')).toBeInTheDocument()
 
         act(() => ref.tree.setHasFocus(false))
-        expect(screen.queryByTestId('t-reveal')).toBeNull()
-        expect(row).toHaveAttribute('aria-expanded', 'true')
+        expect(row).not.toHaveClass('focused')
+        expect(screen.getByTestId('t-reveal')).toBeInTheDocument()
     })
 
     it('hides the eye while the node is closed', async () => {
         setupSearch({ id: 'ou-2', term: 'Kabwe' })
         const row = await ready()
-        await userEvent.hover(row)
 
         await userEvent.click(arrow())
         expect(row).toHaveAttribute('aria-expanded', 'false')

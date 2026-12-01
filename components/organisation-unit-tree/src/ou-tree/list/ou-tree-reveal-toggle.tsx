@@ -13,7 +13,8 @@ export interface OuTreeRevealToggleProps {
 
 /**
  * The eye after a pruned node's label: shows all the node's children, or
- * hides them again. Out of the tab order: the row's inner focus reaches it.
+ * hides them again. Out of the tab order: the row's inner focus reaches
+ * it. Marked hover-only, so its row shows it while hovered or focused.
  */
 export const OuTreeRevealToggle = ({
     revealed,
@@ -37,6 +38,7 @@ export const OuTreeRevealToggle = ({
                     }}
                     type="button"
                     aria-label={name}
+                    data-hover-only
                     data-test={dataTest}
                     onClick={onToggle}
                 >

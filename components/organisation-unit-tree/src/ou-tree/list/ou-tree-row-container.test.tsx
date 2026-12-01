@@ -24,25 +24,6 @@ describe('OuTreeRowContainer', () => {
         expect(row).toHaveAttribute('aria-selected', 'false')
     })
 
-    it('reports hover changes through onHoverChange', async () => {
-        const onHoverChange = jest.fn()
-        render(
-            <OuTreeRowContainer
-                depth={0}
-                dataTest="t"
-                onHoverChange={onHoverChange}
-            >
-                x
-            </OuTreeRowContainer>
-        )
-
-        await userEvent.hover(screen.getByTestId('t'))
-        expect(onHoverChange).toHaveBeenLastCalledWith(true)
-        await userEvent.unhover(screen.getByTestId('t'))
-        expect(onHoverChange).toHaveBeenLastCalledWith(false)
-        expect(onHoverChange).toHaveBeenCalledTimes(2)
-    })
-
     it('renders no indent at depth 0', () => {
         render(
             <OuTreeRowContainer depth={0} dataTest="t">
@@ -171,13 +152,11 @@ describe('OuTreeRowContainer', () => {
         expect(row).not.toHaveAttribute('aria-setsize')
     })
 
-    it('reports the leaves it owes when it unmounts under the pointer', async () => {
-        const onHoverChange = jest.fn()
+    it('reports the guide leave it owes when it unmounts under the pointer', async () => {
         const onGuideHover = jest.fn()
         const { unmount } = render(
             <OuTreeRowContainer
                 depth={2}
-                onHoverChange={onHoverChange}
                 onGuideHover={onGuideHover}
                 dataTest="t"
             >
@@ -186,33 +165,34 @@ describe('OuTreeRowContainer', () => {
         )
         const indents = screen.getByTestId('t').querySelectorAll('.indent')
         await userEvent.hover(indents[1])
-        expect(onHoverChange).toHaveBeenLastCalledWith(true)
         expect(onGuideHover).toHaveBeenLastCalledWith(1)
 
         unmount()
 
-        expect(onHoverChange).toHaveBeenLastCalledWith(false)
         expect(onGuideHover).toHaveBeenLastCalledWith(undefined)
     })
 
     it('owes no leave once the pointer has left', async () => {
-        const onHoverChange = jest.fn()
+        const onGuideHover = jest.fn()
         const { unmount } = render(
             <OuTreeRowContainer
-                depth={0}
-                onHoverChange={onHoverChange}
+                depth={1}
+                onGuideHover={onGuideHover}
                 dataTest="t"
             >
                 x
             </OuTreeRowContainer>
         )
-        await userEvent.hover(screen.getByTestId('t'))
-        await userEvent.unhover(screen.getByTestId('t'))
-        onHoverChange.mockClear()
+        const indent = screen
+            .getByTestId('t')
+            .querySelector('.indent') as Element
+        await userEvent.hover(indent)
+        await userEvent.unhover(indent)
+        onGuideHover.mockClear()
 
         unmount()
 
-        expect(onHoverChange).not.toHaveBeenCalled()
+        expect(onGuideHover).not.toHaveBeenCalled()
     })
 
     it('omits aria-expanded when undefined', () => {

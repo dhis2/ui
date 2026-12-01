@@ -35,8 +35,6 @@ export interface OuTreeRowContainerProps {
         | 'result-error'
         | 'roots'
     id?: string
-    /** Called with true when the pointer enters the row and false when it leaves. */
-    onHoverChange?: (hovered: boolean) => void
     dataTest?: string
     className?: string
     children: React.ReactNode
@@ -47,8 +45,10 @@ export interface OuTreeRowContainerProps {
  * level. It is not focusable and takes no click: the tree container holds
  * focus and the keys, and focuses the row a click lands in; a row's
  * actions are its controls. Nothing is selectable yet, so every row says
- * so. The row and its segments report the hover left when it unmounts
- * under the pointer, as a row scrolled out of the virtual range does.
+ * so. A child marked `data-hover-only`, the eye, shows while the row is
+ * hovered or focused. The segments report the hover left when the row
+ * unmounts under the pointer, as a row scrolled out of the virtual range
+ * does.
  */
 export const OuTreeRowContainer = ({
     depth,
@@ -67,14 +67,10 @@ export const OuTreeRowContainer = ({
     onGuideClick,
     rowKind,
     id,
-    onHoverChange,
     dataTest,
     className,
     children,
 }: OuTreeRowContainerProps) => {
-    const hover = useHoverReport<true>(
-        onHoverChange && ((over) => onHoverChange(over ?? false))
-    )
     const guideHover = useHoverReport<number>(onGuideHover)
     return (
         <div
@@ -94,8 +90,6 @@ export const OuTreeRowContainer = ({
             data-row-kind={rowKind}
             data-id={id}
             data-test={dataTest}
-            onPointerEnter={() => hover.enter(true)}
-            onPointerLeave={hover.leave}
         >
             {Array.from({ length: depth }, (_, level) => (
                 <span
@@ -124,6 +118,13 @@ export const OuTreeRowContainer = ({
                 }
                 .focused {
                     box-shadow: inset 0 0 0 2px ${theme.focus};
+                }
+                .row :global([data-hover-only]) {
+                    visibility: hidden;
+                }
+                .row:hover :global([data-hover-only]),
+                .focused :global([data-hover-only]) {
+                    visibility: visible;
                 }
                 .indent {
                     flex-shrink: 0;

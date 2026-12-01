@@ -154,11 +154,9 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
         isResult,
         isRevealed,
         hasMatchingChildren,
-        isHovered,
         isFocused,
     } = useOuTreeNode(row.id)
-    const { open, toggle, toggleRevealed, setHovered, setHoveredGuide } =
-        useOuTreeActions()
+    const { open, toggle, toggleRevealed, setHoveredGuide } = useOuTreeActions()
     const { litLevel, isGuideAncestor, onGuideHover, onGuideClick } =
         useOuTreeRowGuide(row.id)
     const searchTerm = useOuTreeSearchTerm()
@@ -179,9 +177,8 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
     const loading = showsAllChildren && childrenStatus.status === 'loading'
     const hasArrow = !node.leaf && !failed && !(isOpen && loading)
     // The eye swaps a visible list of matching children for all of them;
-    // it shows while the pointer is over the row or the row is focused.
-    const showsEye =
-        pruned && hasMatchingChildren && isOpen && (isHovered || isFocused)
+    // the row shows it while hovered or focused.
+    const showsEye = pruned && hasMatchingChildren && isOpen
     const hasControl = hasArrow || showsEye || failed
     // The label names the row, so its controls do not; a failed node's
     // retry describes it.
@@ -205,9 +202,6 @@ export const OuTreeNodeRow = memo(function OuTreeNodeRow({
                 litLevel={litLevel}
                 onGuideHover={onGuideHover}
                 onGuideClick={onGuideClick}
-                onHoverChange={(hovered) =>
-                    setHovered(hovered ? row.id : undefined)
-                }
                 dataTest={`${dataTest}-row`}
             >
                 <NodeBody
