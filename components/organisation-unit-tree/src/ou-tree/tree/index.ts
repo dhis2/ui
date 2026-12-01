@@ -11,6 +11,16 @@ export { type OuTreeNodeHandle, useOuTreeNode } from './use-ou-tree-node'
 export { type OuTreeSearchHandle, useOuTreeSearch } from './use-ou-tree-search'
 export { useOuTreeMatchSplitter } from './use-ou-tree-match-splitter'
 export { useOuTreeRowFocused } from './use-ou-tree-row-focused'
+export {
+    OuTreeRowKeyProvider,
+    type OuTreeRowKeyProviderProps,
+    useOuTreeRowKey,
+} from './ou-tree-row-context'
+export {
+    type OuTreeRowControl,
+    type OuTreeRowControlProps,
+    useOuTreeRowControl,
+} from './use-ou-tree-row-control'
 export { type OuTreeRowGuide, useOuTreeRowGuide } from './use-ou-tree-row-guide'
 export { useOuTreeSearchTerm } from './use-ou-tree-search-term'
 export type { SearchRowsInput, NodeView, Row } from './flatten-rows'

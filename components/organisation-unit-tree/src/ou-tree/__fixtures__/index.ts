@@ -29,3 +29,4 @@ export {
     createTestTreeApi,
     type ManualRequest,
 } from './test-tree-api'
+export { InRow, type InRowProps } from './in-row'
