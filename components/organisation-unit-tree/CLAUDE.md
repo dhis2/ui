@@ -174,16 +174,25 @@ in other packages.
   maps the keys: Up, Down, Home and End move; Right opens or steps into;
   Left closes or steps out; Enter toggles; Shift+Enter moves DOM focus into
   the row's first control (`aria-keyshortcuts` says so on rows that have
-  one), Tab moves along the row's controls and then out of the tree
-  (the container is focused and the browser's Tab goes on from it),
-  Enter and Space act on the control from the tree, so focus survives a
-  control that goes away, Escape returns to the tree. A row's controls
-  are the elements that spread `rowControlProps` (`data-ou-tree-control`,
-  `tabIndex=-1`, the mouse-down guard): the arrow, the eye, the retry
-  buttons, and whatever a custom label marks that way; the hook finds
-  them by the attribute, disabled ones excluded, and nothing else in a
-  row is a control. The roots' retry is tabbable and unmarked, so Tab and
-  Enter on it are the browser's. Space on a row is reserved for
+  one), Tab moves along the row's controls and then out of the tree,
+  Enter and Space act on the control, which keeps focus, Escape returns
+  to the tree. Inner focus is tree state (`tree/row-controls.ts`, wrapped
+  by the tree state): the focused row plus the entered control. A control
+  is an element that calls `useOuTreeRowControl` and spreads its
+  `controlProps` (`tabIndex=-1`, the mouse-down guard, a ref): the arrow,
+  the eye, the retry buttons, and whatever a custom label renders that
+  way. The hook registers the element with its row (the rows provide
+  their key through `OuTreeRowKeyProvider`) and unregisters on unmount;
+  the registry reads a row's controls in DOM order when a move asks,
+  disabled ones left out, since controls mount late (the eye, the arrow
+  after the loader). DOM focus follows the state: an entered control
+  focuses itself in an effect, and the container takes focus back in an
+  effect when none is entered, which also catches a control that went
+  away (the arrow behind the loader). The one synchronous focus is Tab
+  past the ends: the container is focused and the browser's Tab goes on
+  from it, out of the tree. The roots' retry is tabbable and not a row
+  control, so Tab and Enter on it are the browser's. Space on a row is
+  reserved for
   selection. Every row is a `treeitem`: skeleton rows busy
   and labelled "Loading", error rows labelled by their retry. A row
   under a parent says its place among the siblings (`aria-posinset` of

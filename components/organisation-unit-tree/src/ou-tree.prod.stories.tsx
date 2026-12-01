@@ -65,8 +65,8 @@ jump, Right opens a node or steps into it, Left closes a node or steps out
 to its parent, Enter toggles. Shift+Enter moves focus into the row's
 controls, the arrow, the eye or a retry; Tab moves along them and then
 out of the tree, Enter acts on one and Escape returns to the tree. A
-control in a custom label spreads \`rowControlProps\` to be reached the
-same way. A click focuses the row it lands in, and the arrow is the only
+control in a custom label calls \`useOuTreeRowControl\` and spreads its
+\`controlProps\` to be reached the same way. A click focuses the row it lands in, and the arrow is the only
 part of a row that toggles. From the search input, Down moves focus to
 the tree and Escape clears the search.
 
