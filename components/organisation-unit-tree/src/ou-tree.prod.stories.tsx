@@ -15,7 +15,7 @@ import {
     OuTreeRetryNode,
     OuTreeRetrySkeleton,
     OuTreeRevealToggle,
-    OuTreeRowShell,
+    OuTreeRowContainer,
     OuTreeSearchInput,
     OuTreeSkeleton,
     OuTreeToggle,
@@ -26,6 +26,7 @@ import {
     useOuTreeSearch,
 } from './ou-tree'
 import {
+    InRow,
     createGistResolver,
     createTreeResolver,
     pahoOrgUnits,
@@ -59,6 +60,20 @@ before: every node with children has its arrow, the matching branches open
 on arrival and a result opens to all of its children. Hover an open node
 with matching children for the eye that swaps them for all its children.
 Clearing the input puts the tree back as it was.
+
+The tree is one tab stop. Up and Down move the focused row, Home and End
+jump, Right opens a node or steps into it, Left closes a node or steps out
+to its parent, Enter toggles. Shift+Enter moves focus into the row's
+controls, the arrow, the eye or a retry; Tab moves along them and then
+out of the tree, Enter acts on one and Escape returns to the tree. A
+control in a custom label calls \`useOuTreeRowControl\` and spreads its
+\`controlProps\` to be reached the same way. A click focuses the row it lands in, and the arrow is the only
+part of a row that toggles. From the search input, Down moves focus to
+the tree and Escape clears the search.
+
+A guide line is a branch: hover a segment or an open node's toggle and the
+whole branch lights up; click it to close the branch. The focused row's
+branch is lit while the tree has focus.
 
 The \`Building block:\` stories show the pieces the tree is composed of, each
 in each state, with no tree behind them.
@@ -144,11 +159,8 @@ export const LongNames = () => (
     </Tree>
 )
 
-const renderLabel: RenderLabel = ({ node, toggle }) => (
-    <OuTreeNodeLabel
-        clickable={!node.leaf}
-        onClick={node.leaf ? undefined : toggle}
-    >
+const renderLabel: RenderLabel = ({ node }) => (
+    <OuTreeNodeLabel>
         {node.leaf ? '• ' : ''}
         {node.displayName}
         <span style={{ color: colors.grey600 }}> L{node.level}</span>
@@ -307,17 +319,19 @@ const Captioned = ({
 )
 
 export const Toggle = () => (
-    <Stack>
-        <Captioned caption="closed">
-            <OuTreeToggle open={false} onToggle={noop} />
-        </Captioned>
-        <Captioned caption="open">
-            <OuTreeToggle open onToggle={noop} />
-        </Captioned>
-        <Captioned caption="leaf (the toggle's space, nothing in it)">
-            <OuTreeToggle leaf />
-        </Captioned>
-    </Stack>
+    <InRow>
+        <Stack>
+            <Captioned caption="closed">
+                <OuTreeToggle open={false} onToggle={() => {}} />
+            </Captioned>
+            <Captioned caption="open">
+                <OuTreeToggle open onToggle={() => {}} />
+            </Captioned>
+            <Captioned caption="leaf (the toggle's space, nothing in it)">
+                <OuTreeToggle leaf />
+            </Captioned>
+        </Stack>
+    </InRow>
 )
 Toggle.storyName = 'Building block: Toggle'
 
@@ -331,18 +345,20 @@ export const Loader = () => (
 Loader.storyName = 'Building block: Loader'
 
 export const RetryNode = () => (
-    <Stack>
-        <Captioned
-            caption="a node whose children did not load (hover or focus for the sync icon)"
-            width={240}
-        >
-            <OuTreeRowShell depth={0}>
-                <OuTreeRetryNode onRetry={noop}>
-                    <OuTreeNodeLabel>Rio de Janeiro</OuTreeNodeLabel>
-                </OuTreeRetryNode>
-            </OuTreeRowShell>
-        </Captioned>
-    </Stack>
+    <InRow>
+        <Stack>
+            <Captioned
+                caption="a node whose children did not load (hover or focus for the sync icon)"
+                width={240}
+            >
+                <OuTreeRowContainer depth={0}>
+                    <OuTreeRetryNode onRetry={noop}>
+                        <OuTreeNodeLabel>Rio de Janeiro</OuTreeNodeLabel>
+                    </OuTreeRetryNode>
+                </OuTreeRowContainer>
+            </Captioned>
+        </Stack>
+    </InRow>
 )
 RetryNode.storyName = 'Building block: Retry node'
 
@@ -356,11 +372,13 @@ export const Skeleton = () => (
 Skeleton.storyName = 'Building block: Skeleton'
 
 export const RetrySkeleton = () => (
-    <Stack>
-        <Captioned caption="retry skeleton (hover or focus for the icon)">
-            <OuTreeRetrySkeleton onRetry={noop} />
-        </Captioned>
-    </Stack>
+    <InRow>
+        <Stack>
+            <Captioned caption="retry skeleton (hover or focus for the icon)">
+                <OuTreeRetrySkeleton onRetry={noop} />
+            </Captioned>
+        </Stack>
+    </InRow>
 )
 RetrySkeleton.storyName = 'Building block: Retry skeleton'
 
@@ -466,31 +484,33 @@ export const MatchedText = () => (
 MatchedText.storyName = 'Building block: Matched text'
 
 export const RevealToggle = () => (
-    <Stack>
-        <Captioned
-            caption="after the label of an open node with matching children, while the row is hovered"
-            width={240}
-        >
-            <OuTreeRowShell depth={0}>
-                <OuTreeToggle leaf />
-                <OuTreeNodeLabel>Minas Gerais</OuTreeNodeLabel>
-                <OuTreeRevealToggle revealed={false} onToggle={noop} />
-            </OuTreeRowShell>
-        </Captioned>
-        <Captioned caption="revealed" width={240}>
-            <OuTreeRowShell depth={0}>
-                <OuTreeToggle leaf />
-                <OuTreeNodeLabel>Minas Gerais</OuTreeNodeLabel>
-                <OuTreeRevealToggle revealed onToggle={noop} />
-            </OuTreeRowShell>
-        </Captioned>
-        <Captioned caption="both, always visible (outside a row shell)">
-            <div style={{ display: 'flex', gap: 8 }}>
-                <OuTreeRevealToggle revealed={false} onToggle={noop} />
-                <OuTreeRevealToggle revealed onToggle={noop} />
-            </div>
-        </Captioned>
-    </Stack>
+    <InRow>
+        <Stack>
+            <Captioned
+                caption="after the label of an open node with matching children; the row shows it while hovered or focused"
+                width={240}
+            >
+                <OuTreeRowContainer depth={0}>
+                    <OuTreeToggle leaf />
+                    <OuTreeNodeLabel>Minas Gerais</OuTreeNodeLabel>
+                    <OuTreeRevealToggle revealed={false} onToggle={noop} />
+                </OuTreeRowContainer>
+            </Captioned>
+            <Captioned caption="revealed" width={240}>
+                <OuTreeRowContainer depth={0}>
+                    <OuTreeToggle leaf />
+                    <OuTreeNodeLabel>Minas Gerais</OuTreeNodeLabel>
+                    <OuTreeRevealToggle revealed onToggle={noop} />
+                </OuTreeRowContainer>
+            </Captioned>
+            <Captioned caption="both, always visible (outside a row container)">
+                <div style={{ display: 'flex', gap: 8 }}>
+                    <OuTreeRevealToggle revealed={false} onToggle={noop} />
+                    <OuTreeRevealToggle revealed onToggle={noop} />
+                </div>
+            </Captioned>
+        </Stack>
+    </InRow>
 )
 RevealToggle.storyName = 'Building block: Reveal toggle'
 
@@ -508,11 +528,6 @@ export const NodeLabel = () => (
         <Captioned caption="plain">
             <OuTreeNodeLabel>Central Province</OuTreeNodeLabel>
         </Captioned>
-        <Captioned caption="clickable">
-            <OuTreeNodeLabel clickable onClick={noop}>
-                Central Province
-            </OuTreeNodeLabel>
-        </Captioned>
         <Captioned caption="wrapping in 160px">
             <div
                 style={{
@@ -528,25 +543,30 @@ export const NodeLabel = () => (
 )
 NodeLabel.storyName = 'Building block: Node label'
 
-export const RowShell = () => (
-    <Stack>
-        <Captioned caption="depths 0 to 3, each with an open toggle and a label">
-            {[0, 1, 2, 3].map((depth) => (
-                <OuTreeRowShell key={depth} depth={depth}>
-                    <OuTreeToggle open onToggle={noop} />
-                    <OuTreeNodeLabel>Depth {depth}</OuTreeNodeLabel>
-                </OuTreeRowShell>
-            ))}
-        </Captioned>
-        <Captioned caption="depth 2 with a wrapped label, in 240px" width={240}>
-            <OuTreeRowShell depth={2}>
-                <OuTreeToggle open onToggle={noop} />
-                <OuTreeNodeLabel>{LONG_NAME}</OuTreeNodeLabel>
-            </OuTreeRowShell>
-        </Captioned>
-    </Stack>
+export const RowContainer = () => (
+    <InRow>
+        <Stack>
+            <Captioned caption="depths 0 to 3, each with an open toggle and a label">
+                {[0, 1, 2, 3].map((depth) => (
+                    <OuTreeRowContainer key={depth} depth={depth}>
+                        <OuTreeToggle open onToggle={() => {}} />
+                        <OuTreeNodeLabel>Depth {depth}</OuTreeNodeLabel>
+                    </OuTreeRowContainer>
+                ))}
+            </Captioned>
+            <Captioned
+                caption="depth 2 with a wrapped label, in 240px"
+                width={240}
+            >
+                <OuTreeRowContainer depth={2}>
+                    <OuTreeToggle open onToggle={() => {}} />
+                    <OuTreeNodeLabel>{LONG_NAME}</OuTreeNodeLabel>
+                </OuTreeRowContainer>
+            </Captioned>
+        </Stack>
+    </InRow>
 )
-RowShell.storyName = 'Building block: Row shell'
+RowContainer.storyName = 'Building block: Row container'
 
 export const Structure = () => (
     <Stack>
@@ -565,11 +585,11 @@ export const Structure = () => (
                                 item={{ index, start: index * 24, key: index }}
                                 measureElement={noop}
                             >
-                                <OuTreeRowShell depth={0}>
+                                <OuTreeRowContainer depth={0}>
                                     <OuTreeNodeLabel>
                                         Row {index}
                                     </OuTreeNodeLabel>
-                                </OuTreeRowShell>
+                                </OuTreeRowContainer>
                             </OuTreeVirtualRow>
                         ))}
                     </OuTreeVirtualSizer>

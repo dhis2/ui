@@ -14,33 +14,40 @@ import { rowKey } from './row-key'
 export type NodeView = 'full' | 'pruned'
 
 /**
- * A row is one tree's view of a position in it: a shared store object
- * (a node, a parent's children status) composed with what only this tree
- * knows, its depth from this tree's root, its view in this tree's search,
- * whether it is a result for this tree's term. The same node can sit in
- * several trees at once, so none of that can live on the store's objects,
- * and rows are rebuilt from scratch on every change.
+ * A row's place among its siblings, the rows listed under the same parent,
+ * announced as `aria-posinset` of `aria-setsize`. The size is -1 while
+ * the siblings are the matching children of a search that is still
+ * receiving results.
+ */
+export interface SetPlace {
+    posInSet: number
+    setSize: number
+}
+
+/** Where a row sits: its depth and its place among its siblings. */
+type RowPlace = SetPlace & { depth: number }
+
+/**
+ * A row is one tree's view of a position in it: what only this tree knows
+ * about a node or an empty slot, its depth from this tree's root, its
+ * place among its siblings, its view in this tree's search. The same node
+ * can sit in several trees at once, so none of that can live on the
+ * store's objects, and rows are rebuilt from scratch on every change. A
+ * node row carries nothing else: the row component reads the node, its
+ * children status and whether it is a result through the tree's hooks.
  */
 export type Row =
     /** A node, full or pruned, as a row. */
-    | {
-          kind: 'node'
-          id: string
-          depth: number
-          children: ChildrenStatus
-          view: NodeView
-          /** A direct search result, as opposed to an ancestor of one. */
-          result: boolean
-      }
+    | ({ kind: 'node'; id: string; depth: number; view: NodeView } & SetPlace)
     /** An empty slot of a parent's children whose page is not loaded. */
-    | {
+    | ({
           kind: 'children-skeleton'
           parentId: string
           index: number
           depth: number
-      }
+      } & SetPlace)
     /** An empty slot of a parent's children whose page failed. */
-    | {
+    | ({
           kind: 'children-error'
           parentId: string
           /** The empty slot's position among the parent's children. */
@@ -48,7 +55,7 @@ export type Row =
           page: number
           error: unknown
           depth: number
-      }
+      } & SetPlace)
     /** A result not received yet, by its index among all results. */
     | { kind: 'result-skeleton'; index: number; depth: number }
     | {
@@ -89,17 +96,19 @@ export interface FlattenRowsInput {
 
 export interface FlatRows {
     rows: Row[]
-    indexById: Map<string, number>
+    /** Every row's index by its key; a node's key is its id. */
+    indexByKey: Map<string, number>
 }
+
+const samePlace = (a: SetPlace, b: SetPlace): boolean =>
+    a.posInSet === b.posInSet && a.setSize === b.setSize
 
 /**
  * Whether two rows with the same key would render the same, so the earlier
  * object can stand in for the later one: a memoised row component then
  * skips, and the virtualiser keeps its measurement. Rows are new objects
- * every rebuild, so their identity cannot say this; the comparison is
- * shallow, since the store's objects are reference-stable (`children` is
- * replaced only when that parent's children change) and the rest are the
- * tree's own primitives.
+ * every rebuild, so their identity cannot say this; the fields are the
+ * tree's own primitives, so the comparison is shallow.
  */
 const rendersTheSame = (a: Row, b: Row): boolean => {
     if (a.kind !== b.kind || a.depth !== b.depth) {
@@ -107,18 +116,24 @@ const rendersTheSame = (a: Row, b: Row): boolean => {
     }
     switch (b.kind) {
         case 'node':
-            return (
-                a.kind === 'node' &&
-                a.children === b.children &&
-                a.view === b.view &&
-                a.result === b.result
-            )
+            return a.kind === 'node' && a.view === b.view && samePlace(a, b)
         case 'children-skeleton':
+            return a.kind === 'children-skeleton' && samePlace(a, b)
         case 'result-skeleton':
             return true
         case 'children-error':
+            return (
+                a.kind === 'children-error' &&
+                a.page === b.page &&
+                a.error === b.error &&
+                samePlace(a, b)
+            )
         case 'result-error':
-            return a.kind === b.kind && a.page === b.page && a.error === b.error
+            return (
+                a.kind === 'result-error' &&
+                a.page === b.page &&
+                a.error === b.error
+            )
     }
 }
 
@@ -204,29 +219,25 @@ export const flattenRows = ({
     search,
 }: FlattenRowsInput): FlatRows => {
     const rows: Row[] = []
-    const indexById = new Map<string, number>()
+    const indexByKey = new Map<string, number>()
     const previousByKey = new Map<string, Row>()
     previous?.rows.forEach((row) => previousByKey.set(rowKey(row), row))
     const push = (row: Row) => {
+        indexByKey.set(rowKey(row), rows.length)
         rows.push(reuseUnchanged(previousByKey, row))
     }
     const pushNode = (
         node: StoredNode,
-        depth: number,
-        view: NodeView
+        view: NodeView,
+        at: RowPlace
     ): ChildrenStatus => {
-        const children = store.getChildren(node.id)
-        indexById.set(node.id, rows.length)
-        push({
-            kind: 'node',
-            id: node.id,
-            depth,
-            children,
-            view,
-            result: search?.resultIds.has(node.id) ?? false,
-        })
-        return children
+        push({ kind: 'node', id: node.id, view, ...at })
+        return store.getChildren(node.id)
     }
+    // The siblings of a search's pruned tree are complete once every
+    // result arrived; until then their count is unknown.
+    const prunedSetSize = (search: SearchRowsInput, siblings: string[]) =>
+        search.loaded === search.total ? siblings.length : -1
 
     // The rows of an open node's children list: a filled slot is a node, an
     // empty one a skeleton or, if its page failed, an error row.
@@ -239,9 +250,11 @@ export const flattenRows = ({
             return
         }
         const { slots, pages, pageSize } = children.children
+        const setSize = slots.length
         slots.forEach((childId, index) => {
+            const at = { depth: depth + 1, posInSet: index + 1, setSize }
             if (childId !== undefined) {
-                walkChild(childId, depth + 1)
+                walkChild(childId, at)
                 return
             }
             const page = childrenPageOf(index, pageSize)
@@ -253,30 +266,30 @@ export const flattenRows = ({
                     index,
                     page,
                     error: status.error,
-                    depth: depth + 1,
+                    ...at,
                 })
             } else {
                 push({
                     kind: 'children-skeleton',
                     parentId: node.id,
                     index,
-                    depth: depth + 1,
+                    ...at,
                 })
             }
         })
     }
 
-    const walkFull = (id: string, depth: number) => {
+    const walkFull = (id: string, at: RowPlace) => {
         const node = nodeOf(store, id)
-        const children = pushNode(node, depth, 'full')
+        const children = pushNode(node, 'full', at)
         if (openIds.has(id)) {
-            pushChildSlots(node, depth, children)
+            pushChildSlots(node, at.depth, children)
         }
     }
 
-    const walkPruned = (search: SearchRowsInput, id: string, depth: number) => {
+    const walkPruned = (search: SearchRowsInput, id: string, at: RowPlace) => {
         const node = nodeOf(store, id)
-        const children = pushNode(node, depth, 'pruned')
+        const children = pushNode(node, 'pruned', at)
         if (!openIds.has(id)) {
             return
         }
@@ -286,33 +299,48 @@ export const flattenRows = ({
         const listsAllChildren =
             search.revealedIds.has(id) && children.status === 'loaded'
         if (!matchingChildren || listsAllChildren) {
-            pushChildSlots(node, depth, children)
+            pushChildSlots(node, at.depth, children)
             return
         }
-        for (const childId of matchingChildren) {
-            walkPruned(search, childId, depth + 1)
-        }
+        const setSize = prunedSetSize(search, matchingChildren)
+        matchingChildren.forEach((childId, index) => {
+            walkPruned(search, childId, {
+                depth: at.depth + 1,
+                posInSet: index + 1,
+                setSize,
+            })
+        })
     }
 
     // A pruned-tree node keeps its pruned view wherever it is listed.
-    const walkChild = (id: string, depth: number) => {
-        if (search && search.pruned.placed.has(id)) {
-            walkPruned(search, id, depth)
+    const walkChild = (id: string, at: RowPlace) => {
+        if (search?.pruned.placed.has(id)) {
+            walkPruned(search, id, at)
         } else {
-            walkFull(id, depth)
+            walkFull(id, at)
         }
     }
 
     if (search) {
-        for (const rootId of search.pruned.roots) {
-            walkPruned(search, rootId, 0)
-        }
+        const { roots } = search.pruned
+        const setSize = prunedSetSize(search, roots)
+        roots.forEach((rootId, index) => {
+            walkPruned(search, rootId, {
+                depth: 0,
+                posInSet: index + 1,
+                setSize,
+            })
+        })
         const depth = rows.length > 0 ? rows[rows.length - 1].depth : 0
         resultPlaceholderRows(search, depth).forEach(push)
     } else {
-        for (const root of rootNodes) {
-            walkFull(root.id, 0)
-        }
+        rootNodes.forEach((root, index) => {
+            walkFull(root.id, {
+                depth: 0,
+                posInSet: index + 1,
+                setSize: rootNodes.length,
+            })
+        })
     }
-    return { rows, indexById }
+    return { rows, indexByKey }
 }

@@ -39,6 +39,8 @@ describe('OuTreeErrorRow', () => {
                         page: 2,
                         error: new Error('x'),
                         depth: 1,
+                        posInSet: 1,
+                        setSize: 7,
                     }}
                     dataTest="t"
                 />
@@ -54,10 +56,17 @@ describe('OuTreeErrorRow', () => {
             </CustomDataProvider>
         )
 
-        expect(screen.getByTestId('t-row')).toHaveAttribute(
-            'data-row-kind',
-            'children-error'
+        const row = screen.getByRole('treeitem', {
+            name: 'Could not load. Retry',
+        })
+        expect(row).toBe(screen.getByTestId('t-row'))
+        expect(row).toHaveAttribute('data-row-kind', 'children-error')
+        expect(row).toHaveAttribute(
+            'id',
+            expect.stringMatching(/^outree-\d+-children-error:ou-1:0$/)
         )
+        expect(row).toHaveAttribute('aria-posinset', '1')
+        expect(row).toHaveAttribute('aria-setsize', '7')
         expect(screen.getByTestId('t-toggle-space')).toBeInTheDocument()
         await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
 
@@ -95,10 +104,11 @@ describe('OuTreeErrorRow', () => {
             </CustomDataProvider>
         )
 
-        expect(screen.getByTestId('t-row')).toHaveAttribute(
-            'data-row-kind',
-            'result-error'
-        )
+        const row = screen.getByTestId('t-row')
+        expect(row).toHaveAttribute('data-row-kind', 'result-error')
+        // A placeholder has no place among siblings.
+        expect(row).not.toHaveAttribute('aria-posinset')
+        expect(row).not.toHaveAttribute('aria-setsize')
         await userEvent.click(screen.getByTestId('t-retry'))
         expect(retry).toHaveBeenCalledWith(3)
     })

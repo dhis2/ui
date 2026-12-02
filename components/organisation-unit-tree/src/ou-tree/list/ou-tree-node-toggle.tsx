@@ -7,6 +7,9 @@ export interface OuTreeNodeToggleProps {
     open: boolean
     loading: boolean
     onToggle: () => void
+    /** The toggle's line, the node's own guide, is lit. */
+    lit?: boolean
+    onHoverChange?: (hovered: boolean) => void
     dataTest?: string
 }
 
@@ -19,6 +22,8 @@ export const OuTreeNodeToggle = ({
     open,
     loading,
     onToggle,
+    lit,
+    onHoverChange,
     dataTest = 'dhis2-uicore-outree',
 }: OuTreeNodeToggleProps) => {
     if (leaf) {
@@ -31,6 +36,8 @@ export const OuTreeNodeToggle = ({
         <OuTreeToggle
             open={open}
             onToggle={onToggle}
+            lit={lit}
+            onHoverChange={onHoverChange}
             dataTest={`${dataTest}-toggle`}
         />
     )

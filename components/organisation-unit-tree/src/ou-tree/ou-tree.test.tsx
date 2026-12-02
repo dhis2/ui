@@ -1,6 +1,6 @@
 import { CustomDataProvider } from '@dhis2/app-runtime'
 import '@testing-library/jest-dom'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import {
@@ -42,7 +42,9 @@ describe('OuTree', () => {
         await waitFor(() => expect(nodeRows()).toHaveLength(2))
 
         await userEvent.click(
-            screen.getAllByTestId('dhis2-uicore-outree-toggle')[0]
+            within(
+                screen.getAllByTestId('dhis2-uicore-outree-toggle')[0]
+            ).getByRole('button')
         )
 
         await waitFor(() => expect(nodeRows()).toHaveLength(4))
@@ -52,6 +54,28 @@ describe('OuTree', () => {
             'Serenje District',
             'Lusaka Province',
         ])
+    })
+
+    it('is a tree named "Organisation units" unless told otherwise', async () => {
+        const { rerender } = render(<OuTree rootIds={['ou-1']} />, { wrapper })
+        expect(
+            screen.getByRole('tree', { name: 'Organisation units' })
+        ).toBeInTheDocument()
+
+        rerender(<OuTree rootIds={['ou-1']} ariaLabel="Facilities" />)
+        expect(
+            screen.getByRole('tree', { name: 'Facilities' })
+        ).toBeInTheDocument()
+
+        rerender(
+            <>
+                <h2 id="heading">Districts</h2>
+                <OuTree rootIds={['ou-1']} ariaLabelledBy="heading" />
+            </>
+        )
+        const tree = screen.getByRole('tree', { name: 'Districts' })
+        expect(tree).not.toHaveAttribute('aria-label')
+        await waitFor(() => expect(nodeRows()).toHaveLength(1))
     })
 
     it('applies a custom data-test attribute and class', async () => {

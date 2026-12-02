@@ -37,16 +37,23 @@ const nodeRow: Row = {
     kind: 'node',
     id: 'ou-1',
     depth: 0,
-    children: { status: 'none' },
     view: 'full',
-    result: false,
+    posInSet: 1,
+    setSize: 1,
 }
 
 describe('OuTreeRow', () => {
     it.each([
         [nodeRow, 'node'],
         [
-            { kind: 'children-skeleton', parentId: 'ou-1', index: 0, depth: 1 },
+            {
+                kind: 'children-skeleton',
+                parentId: 'ou-1',
+                index: 0,
+                depth: 1,
+                posInSet: 1,
+                setSize: 2,
+            },
             'children-skeleton',
         ],
         [
@@ -57,6 +64,8 @@ describe('OuTreeRow', () => {
                 page: 1,
                 error: new Error('x'),
                 depth: 1,
+                posInSet: 1,
+                setSize: 2,
             },
             'children-error',
         ],

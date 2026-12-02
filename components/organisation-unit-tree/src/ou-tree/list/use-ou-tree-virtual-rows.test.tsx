@@ -35,8 +35,71 @@ const useProbe = () => {
     return { tree, rows }
 }
 
+type Range = {
+    startIndex: number
+    endIndex: number
+    overscan: number
+    count: number
+}
+const lastOptions = () =>
+    virtualizerMock.useVirtualizer.mock.calls.at(-1)?.[0] as unknown as {
+        rangeExtractor: (range: Range) => number[]
+    }
+
 describe('useOuTreeVirtualRows', () => {
-    beforeEach(() => virtualizerMock.useVirtualizer.mockClear())
+    beforeEach(() => {
+        virtualizerMock.useVirtualizer.mockClear()
+        virtualizerMock.visibleRange.current = undefined
+    })
+
+    it('keeps the focused row in the rendered range, wherever it is', async () => {
+        const { result } = renderHook(useProbe, { wrapper })
+        await waitFor(() =>
+            expect(result.current.rows.virtualItems).toHaveLength(1)
+        )
+        act(() => result.current.tree.open('ou-1'))
+        await waitFor(() =>
+            expect(result.current.rows.virtualItems).toHaveLength(3)
+        )
+        const viewport = { startIndex: 0, endIndex: 0, overscan: 0, count: 3 }
+        expect(lastOptions().rangeExtractor(viewport)).toEqual([0])
+
+        act(() => result.current.tree.focusRow(2))
+
+        expect(lastOptions().rangeExtractor(viewport)).toEqual([0, 2])
+        expect(
+            lastOptions().rangeExtractor({ ...viewport, endIndex: 2 })
+        ).toEqual([0, 1, 2])
+    })
+
+    it('asks for the pages of the viewport and its overscan, not of the pinned focused row', async () => {
+        virtualizerMock.visibleRange.current = { startIndex: 0, endIndex: 0 }
+        const { result } = renderHook(
+            () => {
+                const tree = useTreeState()
+                const rows = useOuTreeVirtualRows({
+                    scrollRef: { current: null },
+                    overscan: 1,
+                })
+                return { tree, rows }
+            },
+            { wrapper }
+        )
+        await waitFor(() =>
+            expect(result.current.rows.virtualItems).toHaveLength(1)
+        )
+        const spy = jest.spyOn(result.current.tree, 'ensureChildrenLoaded')
+        act(() => result.current.tree.open('ou-1'))
+        await waitFor(() =>
+            expect(result.current.rows.virtualItems).toHaveLength(3)
+        )
+        spy.mockClear()
+
+        act(() => result.current.tree.focusRow(2))
+
+        expect(spy).not.toHaveBeenCalledWith(0, 2)
+        expect(spy.mock.calls.every(([, last]) => last === 1)).toBe(true)
+    })
 
     it('returns one item per row, keyed by row identity, and the measure callback', async () => {
         const { result } = renderHook(useProbe, { wrapper })

@@ -3,8 +3,6 @@ import cx from 'classnames'
 import React from 'react'
 
 export interface OuTreeNodeLabelProps {
-    onClick?: () => void
-    clickable?: boolean
     /** Paints the result background. */
     result?: boolean
     dataTest?: string
@@ -12,17 +10,11 @@ export interface OuTreeNodeLabelProps {
 }
 
 export const OuTreeNodeLabel = ({
-    onClick,
-    clickable,
     result,
     dataTest,
     children,
 }: OuTreeNodeLabelProps) => (
-    <span
-        className={cx('label', { clickable, result })}
-        data-test={dataTest}
-        onClick={onClick}
-    >
+    <span className={cx('label', { result })} data-test={dataTest}>
         {children}
         <style jsx>{`
             .label {
@@ -35,9 +27,6 @@ export const OuTreeNodeLabel = ({
                 border-radius: 3px;
                 min-width: 0;
                 overflow-wrap: anywhere;
-            }
-            .clickable {
-                cursor: pointer;
             }
             .result {
                 background: ${colors.yellow100};

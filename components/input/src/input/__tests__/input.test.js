@@ -26,4 +26,12 @@ describe('<Input>', () => {
 
         expect(onKeyDown).toHaveBeenCalledTimes(1)
     })
+
+    it('names the clear button for assistive technology', () => {
+        render(<Input name="foo" value="bar" clearable onChange={() => {}} />)
+
+        expect(screen.getByRole('button', { name: 'Clear' })).toHaveClass(
+            'clear-button'
+        )
+    })
 })

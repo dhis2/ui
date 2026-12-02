@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import type { ChildrenStatus, StoredNode } from '../node-store'
 import { useTreeState } from './ou-tree-provider'
+import { useOuTreeRowFocused } from './use-ou-tree-row-focused'
 
 export interface OuTreeNodeHandle {
     node: StoredNode | undefined
@@ -12,8 +13,8 @@ export interface OuTreeNodeHandle {
     isRevealed: boolean
     /** Has children on the way to a result; false in browse mode. */
     hasMatchingChildren: boolean
-    /** The pointer is over the node's row. */
-    isHovered: boolean
+    /** The node's row is the focused row and the tree has focus. */
+    isFocused: boolean
 }
 
 /**
@@ -46,10 +47,7 @@ export const useOuTreeNode = (id: string): OuTreeNodeHandle => {
         tree.subscribe,
         useCallback(() => tree.hasMatchingChildren(id), [tree, id])
     )
-    const isHovered = useSyncExternalStore(
-        tree.subscribe,
-        useCallback(() => tree.isHovered(id), [tree, id])
-    )
+    const isFocused = useOuTreeRowFocused(id)
     return useMemo(
         () => ({
             node,
@@ -58,7 +56,7 @@ export const useOuTreeNode = (id: string): OuTreeNodeHandle => {
             isResult,
             isRevealed,
             hasMatchingChildren,
-            isHovered,
+            isFocused,
         }),
         [
             node,
@@ -67,7 +65,7 @@ export const useOuTreeNode = (id: string): OuTreeNodeHandle => {
             isResult,
             isRevealed,
             hasMatchingChildren,
-            isHovered,
+            isFocused,
         ]
     )
 }

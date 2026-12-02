@@ -1,6 +1,6 @@
 import { CustomDataProvider } from '@dhis2/app-runtime'
 import '@testing-library/jest-dom'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 import {
@@ -49,10 +49,12 @@ const setup = ({
             ref.tree = tree
             jest.spyOn(tree, 'toggle')
             jest.spyOn(tree, 'open')
+            jest.spyOn(tree, 'setFocused')
+            jest.spyOn(tree, 'setHoveredGuide')
             jest.spyOn(tree.store, 'retryChildrenPage')
         }
         // A row exists only once its node is stored, as in the list.
-        const { node, childrenStatus: status } = useOuTreeNode(id)
+        const { node } = useOuTreeNode(id)
         if (!node) {
             return null
         }
@@ -62,9 +64,9 @@ const setup = ({
                     kind: 'node',
                     id,
                     depth: 0,
-                    children: status,
                     view: 'full',
-                    result: false,
+                    posInSet: 2,
+                    setSize: 14,
                 }}
                 renderLabel={renderLabel}
                 dataTest="t"
@@ -107,6 +109,7 @@ const setupSearch = ({
             ref.tree = tree
             jest.spyOn(tree, 'toggle')
             jest.spyOn(tree, 'open')
+            jest.spyOn(tree, 'setFocused')
             jest.spyOn(tree.store, 'retryChildrenPage')
         }
         const { getRow, getRowIndex } = useOuTree()
@@ -135,6 +138,9 @@ const setupSearch = ({
     return ref as { tree: TreeState }
 }
 
+/** The arrow, the toggle's button. */
+const arrow = () => within(screen.getByTestId('t-toggle')).getByRole('button')
+
 describe('OuTreeNodeRow', () => {
     it('renders the name, a toggle for a parent and aria-expanded', async () => {
         setup()
@@ -146,6 +152,27 @@ describe('OuTreeNodeRow', () => {
         expect(row).toHaveAttribute('aria-expanded', 'false')
         expect(screen.getByTestId('t-label')).toHaveTextContent('Zambia')
         expect(screen.getByTestId('t-toggle')).toBeInTheDocument()
+    })
+
+    it('says its place among its siblings', async () => {
+        setup()
+        const row = await ready()
+
+        expect(row).toHaveAttribute('aria-posinset', '2')
+        expect(row).toHaveAttribute('aria-setsize', '14')
+    })
+
+    it('is named by its label slot alone, which holds no control', async () => {
+        setup()
+        const row = await ready()
+        const slot = document.getElementById(
+            row.getAttribute('aria-labelledby') ?? ''
+        )
+
+        expect(slot).toHaveTextContent('Zambia')
+        expect(slot).toContainElement(screen.getByTestId('t-label'))
+        expect(slot).not.toContainElement(arrow())
+        expect(row).not.toHaveAttribute('aria-describedby')
     })
 
     it('has only the toggle space and no aria-expanded for a leaf', async () => {
@@ -163,28 +190,65 @@ describe('OuTreeNodeRow', () => {
         )
     })
 
-    it('toggles from the toggle and from the label of a parent', async () => {
+    it('toggles from a click on the arrow, and from nowhere else on the row', async () => {
+        const ref = setup()
+        const row = await ready()
+
+        await userEvent.click(screen.getByTestId('t-label'))
+        await userEvent.click(row)
+        expect(ref.tree.toggle).not.toHaveBeenCalled()
+
+        await userEvent.click(arrow())
+
+        expect(ref.tree.toggle).toHaveBeenCalledTimes(1)
+        expect(ref.tree.toggle).toHaveBeenCalledWith('ou-1')
+        expect(row).toHaveAttribute('aria-expanded', 'true')
+    })
+
+    it('says how to reach its arrow, a control, while it has one', async () => {
+        setup()
+        const row = await ready()
+
+        expect(row).toHaveAttribute('aria-keyshortcuts', 'Shift+Enter')
+    })
+
+    it("hovering the toggle names the node's own guide", async () => {
         const ref = setup()
         await ready()
 
-        await userEvent.click(screen.getByTestId('t-toggle'))
-        await userEvent.click(screen.getByTestId('t-label'))
-
-        expect(ref.tree.toggle).toHaveBeenCalledTimes(2)
-        expect(ref.tree.toggle).toHaveBeenCalledWith('ou-1')
-        expect(screen.getByTestId('t-row')).toHaveAttribute(
-            'aria-expanded',
-            'false'
-        )
+        await userEvent.hover(screen.getByTestId('t-toggle'))
+        expect(ref.tree.setHoveredGuide).toHaveBeenLastCalledWith({
+            key: 'ou-1',
+            level: 0,
+        })
+        await userEvent.unhover(screen.getByTestId('t-toggle'))
+        expect(ref.tree.setHoveredGuide).toHaveBeenLastCalledWith(undefined)
     })
 
-    it('does not toggle from the label of a leaf', async () => {
-        const ref = setup({ id: 'ou-4' })
+    it("clears the node's guide when its hovered arrow goes behind the loader", async () => {
+        const ref = setup({ children: never })
         await ready()
+        await userEvent.hover(screen.getByTestId('t-toggle'))
+        expect(ref.tree.setHoveredGuide).toHaveBeenLastCalledWith({
+            key: 'ou-1',
+            level: 0,
+        })
 
-        await userEvent.click(screen.getByTestId('t-label'))
+        await userEvent.click(arrow())
 
-        expect(ref.tree.toggle).not.toHaveBeenCalled()
+        expect(screen.getByTestId('t-loader')).toBeInTheDocument()
+        expect(ref.tree.setHoveredGuide).toHaveBeenLastCalledWith(undefined)
+    })
+
+    it('has its element id, and no shortcut while it has no control, as a leaf', async () => {
+        setup({ id: 'ou-4' })
+        const row = await ready()
+
+        expect(row).toHaveAttribute(
+            'id',
+            expect.stringMatching(/^outree-\d+-ou-4$/)
+        )
+        expect(row).not.toHaveAttribute('aria-keyshortcuts')
     })
 
     it('shows the loader instead of the toggle while page one loads', async () => {
@@ -203,14 +267,36 @@ describe('OuTreeNodeRow', () => {
 
         act(() => ref.tree.open('ou-1'))
         const retry = await screen.findByTestId('t-retry')
+        const row = screen.getByTestId('t-row')
 
-        expect(retry).toBe(screen.getByRole('button', { name: 'Zambia' }))
+        expect(retry).toBe(
+            screen.getByRole('button', {
+                name: 'Could not load children. Retry',
+            })
+        )
         expect(retry).toContainElement(screen.getByTestId('t-label'))
         expect(screen.queryByTestId('t-toggle')).toBeNull()
-        expect(screen.getByTestId('t-row')).toHaveAttribute(
-            'aria-expanded',
-            'false'
-        )
+        expect(row).toHaveAttribute('aria-expanded', 'false')
+        // Named by its label still, and described by the failure.
+        expect(
+            document.getElementById(row.getAttribute('aria-labelledby') ?? '')
+        ).toHaveTextContent('Zambia')
+        expect(row).toHaveAttribute('aria-describedby', retry.id)
+        expect(retry.id).not.toBe('')
+    })
+
+    it('does not toggle from the retry button, and announces the shortcut to reach it', async () => {
+        const ref = setup({ children: failing })
+        const row = await ready()
+        act(() => ref.tree.open('ou-1'))
+        await screen.findByTestId('t-retry')
+        ;(ref.tree.open as jest.Mock).mockClear()
+
+        expect(row).toHaveAttribute('aria-keyshortcuts', 'Shift+Enter')
+        await userEvent.click(screen.getByTestId('t-retry'))
+
+        expect(ref.tree.toggle).not.toHaveBeenCalled()
+        expect(ref.tree.open).toHaveBeenCalledWith('ou-1')
     })
 
     it('opens the node again, requesting page one again, when the retry button is clicked', async () => {
@@ -239,6 +325,12 @@ describe('OuTreeNodeRow', () => {
         expect(ref.tree.toggle).toHaveBeenCalledWith('ou-1')
         expect(screen.getByTestId('t-toggle')).toBeInTheDocument()
         expect(screen.queryByTestId('t-label')).toBeNull()
+        expect(
+            document.getElementById(
+                screen.getByTestId('t-row').getAttribute('aria-labelledby') ??
+                    ''
+            )
+        ).toHaveTextContent('Zambia/0')
         await waitFor(() =>
             expect(screen.getByTestId('t-row')).toHaveAttribute(
                 'aria-expanded',
@@ -249,12 +341,10 @@ describe('OuTreeNodeRow', () => {
 })
 
 describe('OuTreeNodeRow in search mode', () => {
-    it('shows an open pruned result with its arrow, the match, the result background and, hovered, the eye', async () => {
+    it('shows an open pruned result with its arrow, the match, the result background and the eye', async () => {
         // Kabwe District: a result with a matching child, the health centre.
         setupSearch({ id: 'ou-3', term: 'Kabwe' })
         const row = await ready()
-        expect(screen.queryByTestId('t-reveal')).toBeNull()
-        await userEvent.hover(row)
 
         expect(row).toHaveAttribute('aria-expanded', 'true')
         expect(screen.getByTestId('t-toggle')).toBeInTheDocument()
@@ -267,14 +357,15 @@ describe('OuTreeNodeRow in search mode', () => {
         expect(screen.getByTestId('t-reveal')).toBe(
             screen.getByRole('button', { name: 'Show all children' })
         )
-        await userEvent.unhover(row)
-        expect(screen.queryByTestId('t-reveal')).toBeNull()
+        // Shown by the row's hover or focus, in CSS.
+        expect(screen.getByTestId('t-reveal')).toHaveAttribute(
+            'data-hover-only'
+        )
     })
 
-    it('shows a pruned ancestor plain and open, with the eye when hovered', async () => {
+    it('shows a pruned ancestor plain and open, with the eye', async () => {
         setupSearch({ id: 'ou-2', term: 'Kabwe' })
         const row = await ready()
-        await userEvent.hover(row)
 
         expect(row).toHaveAttribute('aria-expanded', 'true')
         expect(screen.getByTestId('t-label')).not.toHaveClass('result')
@@ -282,16 +373,42 @@ describe('OuTreeNodeRow in search mode', () => {
         expect(screen.getByTestId('t-reveal')).toBeInTheDocument()
     })
 
+    it('does not toggle from the eye', async () => {
+        const ref = setupSearch({ id: 'ou-2', term: 'Kabwe' })
+        await ready()
+
+        await userEvent.click(screen.getByTestId('t-reveal'))
+
+        expect(ref.tree.toggle).not.toHaveBeenCalled()
+        expect(ref.tree.isRevealed('ou-2')).toBe(true)
+    })
+
+    it('keeps the eye in the row whether or not the row is focused', async () => {
+        const ref = setupSearch({ id: 'ou-2', term: 'Kabwe' })
+        const row = await ready()
+        expect(screen.getByTestId('t-reveal')).toBeInTheDocument()
+
+        act(() => {
+            ref.tree.setFocused('ou-2')
+            ref.tree.setHasFocus(true)
+        })
+        expect(row).toHaveClass('focused')
+        expect(screen.getByTestId('t-reveal')).toBeInTheDocument()
+
+        act(() => ref.tree.setHasFocus(false))
+        expect(row).not.toHaveClass('focused')
+        expect(screen.getByTestId('t-reveal')).toBeInTheDocument()
+    })
+
     it('hides the eye while the node is closed', async () => {
         setupSearch({ id: 'ou-2', term: 'Kabwe' })
         const row = await ready()
-        await userEvent.hover(row)
 
-        await userEvent.click(screen.getByTestId('t-toggle'))
+        await userEvent.click(arrow())
         expect(row).toHaveAttribute('aria-expanded', 'false')
         expect(screen.queryByTestId('t-reveal')).toBeNull()
 
-        await userEvent.click(screen.getByTestId('t-toggle'))
+        await userEvent.click(arrow())
         expect(row).toHaveAttribute('aria-expanded', 'true')
         expect(screen.getByTestId('t-reveal')).toBeInTheDocument()
     })
@@ -305,7 +422,7 @@ describe('OuTreeNodeRow in search mode', () => {
         expect(screen.getByTestId('t-toggle')).toBeInTheDocument()
         expect(screen.queryByTestId('t-reveal')).toBeNull()
 
-        await userEvent.click(screen.getByTestId('t-label'))
+        await userEvent.click(arrow())
 
         expect(ref.tree.isRevealed('ou-3')).toBe(true)
         await waitFor(() =>

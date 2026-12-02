@@ -3,9 +3,12 @@ import { colors, theme } from '@dhis2/ui-constants'
 import { IconSync16 } from '@dhis2/ui-icons'
 import { Tooltip } from '@dhis2-ui/tooltip'
 import React from 'react'
+import { useOuTreeRowControl } from '../tree'
 
 export interface OuTreeRetrySkeletonProps {
     onRetry: () => void
+    /** In the tab order; otherwise the row's inner focus reaches it. */
+    tabbable?: boolean
     dataTest?: string
 }
 
@@ -14,10 +17,17 @@ export interface OuTreeRetrySkeletonProps {
  * did not load, with the sync icon shown on hover and focus. Clicking
  * reloads.
  */
-export const OuTreeRetrySkeleton = ({
-    onRetry,
-    dataTest,
-}: OuTreeRetrySkeletonProps) => (
+interface RetryButtonProps {
+    buttonProps: {
+        ref?: (element: HTMLElement | null) => void
+        tabIndex: 0 | -1
+        onMouseDown: (event: React.MouseEvent) => void
+    }
+    onRetry: () => void
+    dataTest?: string
+}
+
+const RetryButton = ({ buttonProps, onRetry, dataTest }: RetryButtonProps) => (
     <Tooltip
         content={i18n.t('Could not load. Click to retry')}
         placement="right"
@@ -26,7 +36,11 @@ export const OuTreeRetrySkeleton = ({
         {({ ref, ...tooltip }) => (
             <button
                 {...tooltip}
-                ref={ref as React.RefObject<HTMLButtonElement>}
+                {...buttonProps}
+                ref={(element) => {
+                    ref.current = element as HTMLElement
+                    buttonProps.ref?.(element)
+                }}
                 type="button"
                 aria-label={i18n.t('Retry')}
                 data-test={dataTest}
@@ -50,10 +64,15 @@ export const OuTreeRetrySkeleton = ({
                         background: ${colors.red100};
                         cursor: pointer;
                     }
-                    button:hover,
-                    button:focus-visible {
+                    button:hover {
                         background: ${colors.red200};
                         border-color: ${colors.red400};
+                    }
+                    button:focus-visible {
+                        outline: none;
+                        background: ${colors.red200};
+                        border-color: ${theme.focus};
+                        box-shadow: inset 0 0 0 1px ${theme.focus};
                     }
                     .icon {
                         display: flex;
@@ -72,3 +91,29 @@ export const OuTreeRetrySkeleton = ({
         )}
     </Tooltip>
 )
+
+/** The retry as one of the row's controls, reached from the row. */
+const RowRetryButton = (props: Omit<RetryButtonProps, 'buttonProps'>) => {
+    const { controlProps } = useOuTreeRowControl()
+    return <RetryButton {...props} buttonProps={controlProps} />
+}
+
+const tabbableProps = {
+    tabIndex: 0 as const,
+    onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
+}
+
+export const OuTreeRetrySkeleton = ({
+    onRetry,
+    tabbable = false,
+    dataTest,
+}: OuTreeRetrySkeletonProps) =>
+    tabbable ? (
+        <RetryButton
+            buttonProps={tabbableProps}
+            onRetry={onRetry}
+            dataTest={dataTest}
+        />
+    ) : (
+        <RowRetryButton onRetry={onRetry} dataTest={dataTest} />
+    )
