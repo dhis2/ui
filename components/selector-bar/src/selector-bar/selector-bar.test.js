@@ -49,7 +49,9 @@ describe('SelectorBar', () => {
             </SelectorBar>
         )
 
-        const clearBtn = screen.getByText('Clear selections')
+        const clearBtn = screen.getByRole('button', {
+            name: 'Clear selections',
+        })
         expect(clearBtn).not.toBeNull()
         expect(clearBtn).not.toBeDisabled()
     })
@@ -68,7 +70,9 @@ describe('SelectorBar', () => {
             </SelectorBar>
         )
 
-        const clearBtn = screen.getByText('Clear selections')
+        const clearBtn = screen.getByRole('button', {
+            name: 'Clear selections',
+        })
         expect(clearBtn).not.toBeNull()
         expect(clearBtn).toBeDisabled()
     })
@@ -199,7 +203,9 @@ describe('SelectorBar', () => {
         )
 
         const item = screen.getByRole('button', { name: /label/ })
-        const clearBtn = screen.getByText('Clear selections')
+        const clearBtn = screen.getByRole('button', {
+            name: 'Clear selections',
+        })
 
         item.focus()
         fireEvent.keyDown(item, { key: 'ArrowRight' })
@@ -262,7 +268,9 @@ describe('SelectorBar', () => {
         )
 
         const item = screen.getByRole('button', { name: /label/ })
-        const clearBtn = screen.getByText('Clear selections')
+        const clearBtn = screen.getByRole('button', {
+            name: 'Clear selections',
+        })
 
         item.focus()
         fireEvent.keyDown(item, { key: 'ArrowRight' })
