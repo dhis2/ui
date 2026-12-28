@@ -41,20 +41,20 @@ const Menu = ({
         // Active means the option is currently selected
         const isActive = value === selected
         const onClick = (_, e) => {
-            const data = { selected: value }
             e.stopPropagation()
 
-            onChange(data, e)
+            if (!isActive) {
+                const data = { selected: value }
+                onChange(data, e)
+            }
+
             handleClose()
             handleFocusInput()
         }
 
-        // Clicks on active options or disabled options should be ignored for the single select
-        const isIgnored = isActive || isDisabled
-
         return React.cloneElement(child, {
             ...child.props,
-            onClick: isIgnored ? onIgnoredClick : onClick,
+            onClick: isDisabled ? onIgnoredClick : onClick,
             active: isActive,
         })
     })

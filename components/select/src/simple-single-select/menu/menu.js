@@ -105,6 +105,7 @@ export function Menu({
                                 selectedValue={selectedValue}
                                 onBlur={onBlur}
                                 onChange={onChange}
+                                onClose={onClose}
                                 onEndReached={onEndReached}
                             />
                         </div>

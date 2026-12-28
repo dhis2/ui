@@ -39,7 +39,6 @@ function DefaultStyle({ label, icon, disabled, highlighted }) {
                 span.active {
                     background-color: ${colors.teal700};
                     color: ${colors.white};
-                    cursor: auto;
                 }
 
                 span.disabled {

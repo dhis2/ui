@@ -283,6 +283,28 @@ describe('<SimpleSingleSelect />', () => {
         expect(onChange).toHaveBeenCalledWith({ value: 'foo', label: 'Foo' })
     })
 
+    it('should close the menu without calling onChange when clicking the selected option', () => {
+        const onChange = jest.fn()
+
+        render(
+            <SimpleSingleSelect
+                name="simple"
+                selected={{ value: 'foo', label: 'Foo' }}
+                onChange={onChange}
+                options={[
+                    { value: 'foo', label: 'Foo' },
+                    { value: 'bar', label: 'Bar' },
+                ]}
+            />
+        )
+
+        fireEvent.click(screen.getByRole('combobox'))
+        fireEvent.click(screen.getByRole('option', { name: 'Foo' }))
+
+        expect(screen.queryByRole('listbox')).toBeNull()
+        expect(onChange).not.toHaveBeenCalled()
+    })
+
     it('should allow custom options to be selected', () => {
         const onChange = jest.fn()
 
