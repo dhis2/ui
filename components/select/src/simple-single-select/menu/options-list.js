@@ -19,6 +19,7 @@ export const OptionsList = forwardRef(function OptionsList(
         loading,
         onChange,
         onBlur,
+        onClose,
         onEndReached,
     },
     ref
@@ -80,7 +81,7 @@ export const OptionsList = forwardRef(function OptionsList(
                             index={index}
                             comboBoxId={comboBoxId}
                             disabled={disabled || optionDisabled}
-                            onClick={isSelected ? () => null : onChange}
+                            onClick={isSelected ? onClose : onChange}
                             component={component || optionComponent}
                             onBecameVisible={isLast ? onEndReached : undefined}
                         />
@@ -105,5 +106,6 @@ OptionsList.propTypes = {
     optionUpdateStrategy: PropTypes.oneOf(['off', 'polite', 'assertive']),
     selectedValue: PropTypes.string,
     onBlur: PropTypes.func,
+    onClose: PropTypes.func,
     onEndReached: PropTypes.func,
 }

@@ -43,7 +43,6 @@ const SingleSelectOption = ({
             div:active,
             div.active {
                 background-color: ${colors.teal050};
-                cursor: auto;
             }
 
             div.disabled {

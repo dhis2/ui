@@ -148,7 +148,7 @@ export function useHandleKeyPressOnCombobox({
                     (key === 'ArrowUp' && altKey) ||
                     (key === 'ArrowDown' && altKey))
             ) {
-                if (value !== options[focussedOptionIndex].value) {
+                if (value !== options[focussedOptionIndex]?.value) {
                     selectFocussedOption()
                 }
 
